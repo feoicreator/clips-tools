@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <style>
     :root {
       --bg: #080b12;
@@ -176,6 +177,41 @@
       color: var(--text-muted);
       margin-top: 8px;
     }
+
+    /* Aspect Ratio Cards */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ratio-option {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.2s;
+      text-align: left;
+      color: var(--text);
+    }
+    .ratio-option.active {
+      border-color: var(--primary);
+      background: rgba(249, 115, 22, 0.12);
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.18);
+    }
+    .ratio-box-icon {
+      border: 2px solid currentColor;
+      border-radius: 4px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .ratio-portrait { width: 16px; height: 26px; }
+    .ratio-landscape { width: 26px; height: 16px; }
+    .ratio-title { font-size: 0.85rem; font-weight: 700; }
+    .ratio-sub { font-size: 0.7rem; color: var(--text-dim); }
 
     .dropzone {
       border: 1.5px dashed rgba(148, 163, 184, 0.28);
@@ -426,7 +462,7 @@
 
     video {
       width: 100%;
-      max-height: 440px;
+      max-height: 460px;
       background: #000;
       border-radius: 14px;
       margin-bottom: 12px;
@@ -512,7 +548,7 @@
       </div>
       <div>
         <h1 class="brand-title">Clip Tools</h1>
-        <div class="brand-sub">Groq Fast AI • Speech-Aware Clipper</div>
+        <div class="brand-sub">Groq Fast AI • Smart Face-Crop MP4</div>
       </div>
     </div>
     <button type="button" class="api-pill missing" id="apiStatusPill" onclick="toggleApiDrawer()">
@@ -536,6 +572,7 @@
     <div class="helper-text">Tersimpan lokal di browser HP Anda. Tanpa upload video mentah ke server sehingga anti antrean.</div>
   </section>
 
+  <!-- Step 1: Brief Konten -->
   <section class="card">
     <div class="card-header">
       <div class="card-title-group">
@@ -565,14 +602,45 @@
     </div>
 
     <div style="margin-top:12px;">
-      <textarea id="briefText" placeholder="Catatan tambahan (opsional): misal wajib durasi 30-45 detik, tonjolkan promo, tanpa watermark..."></textarea>
+      <textarea id="briefText" placeholder="Catatan tambahan (opsional): misal wajib durasi 15-30 detik, masukkan klip perjalanan, tonjolkan promo..."></textarea>
     </div>
   </section>
 
+  <!-- Step 2: Pengaturan Frame Output -->
   <section class="card">
     <div class="card-header">
       <div class="card-title-group">
         <span class="step-badge">2</span>
+        <h2>Ukuran Frame Hasil Video</h2>
+      </div>
+      <span style="font-size:0.72rem;color:#6ee7b7;">👤 Prioritas Wajah</span>
+    </div>
+
+    <div class="ratio-grid">
+      <button type="button" class="ratio-option active" id="btnRatioPortrait" onclick="selectAspectRatio('9:16')">
+        <div class="ratio-box-icon ratio-portrait"></div>
+        <div>
+          <div class="ratio-title">9:16 Portrait</div>
+          <div class="ratio-sub">Reels / TikTok / Shorts</div>
+        </div>
+      </button>
+
+      <button type="button" class="ratio-option" id="btnRatioLandscape" onclick="selectAspectRatio('16:9')">
+        <div class="ratio-box-icon ratio-landscape"></div>
+        <div>
+          <div class="ratio-title">16:9 Landscape</div>
+          <div class="ratio-sub">YouTube / Horizontal</div>
+        </div>
+      </button>
+    </div>
+    <div class="helper-text">Otomatis menyesuaikan rasio klip campuran tanpa garis hitam dan menjaga wajah manusia tetap utuh di tengah bingkai.</div>
+  </section>
+
+  <!-- Step 3: Bahan Mentah Video -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="step-badge">3</span>
         <h2>Bahan Mentah Video</h2>
       </div>
       <span style="font-size:0.73rem;color:#6ee7b7;">🎙️ Potong Sadar Kalimat</span>
@@ -594,14 +662,14 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div class="dz-title">Pilih Video dari Galeri</div>
-        <div class="dz-sub">Bisa pilih banyak video sekaligus (hanya audio ringan yang dikirim ke AI)</div>
+        <div class="dz-sub">Bisa gabung video bicara & klip B-roll/perjalanan sekaligus</div>
       </div>
       <div class="file-list" id="videoFileList"></div>
     </div>
 
     <div id="panelDrive" class="hidden">
       <textarea id="driveLinks" oninput="updateDriveCount()" placeholder="Tempel link Google Drive di sini (1 link per baris)&#10;Contoh: https://drive.google.com/file/d/..."></textarea>
-      <div class="helper-text">Khusus file besar &gt;100 MB (akan diaktifkan setelah tahap lokal ini berjalan mulus).</div>
+      <div class="helper-text">Khusus file besar &gt;100 MB (akan diaktifkan pada tahap lanjutan setelah fitur dasar ini selesai).</div>
     </div>
   </section>
 
@@ -622,7 +690,7 @@
           <span class="step-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;">✓</span>
           <h2>Hasil Rough Cut MP4</h2>
         </div>
-        <span style="font-size:0.73rem;color:var(--text-dim);">Siap dipoles</span>
+        <span id="outputRatioBadge" style="font-size:0.73rem;color:#fdba74;font-weight:700;">9:16 Portrait</span>
       </div>
 
       <video id="previewPlayer" controls playsinline></video>
@@ -669,6 +737,14 @@
   let cachedMediaAnalysis = null;
   let selectedVideoFiles = [];
   let selectedBriefFile = null;
+  let selectedAspectRatio = '9:16'; // '9:16' atau '16:9'
+
+  // --- Aspect Ratio Selection ---
+  function selectAspectRatio(ratio) {
+    selectedAspectRatio = ratio;
+    document.getElementById('btnRatioPortrait').classList.toggle('active', ratio === '9:16');
+    document.getElementById('btnRatioLandscape').classList.toggle('active', ratio === '16:9');
+  }
 
   // --- API Key UI Management ---
   const apiKeyInput = document.getElementById('apiKey');
@@ -793,7 +869,7 @@
     });
   }
 
-  // --- Client-Side Lightweight Audio Extractor (16kHz Mono WAV) ---
+  // --- Audio Extraction (16kHz Mono WAV for Whisper) ---
   function encodeWav16BitMono(samples, sampleRate) {
     const buffer = new ArrayBuffer(44 + samples.length * 2);
     const view = new DataView(buffer);
@@ -802,7 +878,7 @@
     };
     writeStr(0, 'RIFF');
     view.setUint32(4, 36 + samples.length * 2, true);
-    writeStr(8, 'WAVE');
+    view.setUint8(8, 87); view.setUint8(9, 65); view.setUint8(10, 86); view.setUint8(11, 69);
     writeStr(12, 'fmt ');
     view.setUint32(16, 16, true);
     view.setUint16(20, 1, true);
@@ -830,7 +906,7 @@
       await tempCtx.close();
 
       const targetRate = 16000;
-      const maxDur = Math.min(decoded.duration, 600); // Maksimal 10 menit agar < 20 MB
+      const maxDur = Math.min(decoded.duration, 600);
       const frameCount = Math.max(1, Math.ceil(maxDur * targetRate));
       const offlineCtx = new OfflineAudioContext(1, frameCount, targetRate);
       const src = offlineCtx.createBufferSource();
@@ -840,25 +916,23 @@
       const rendered = await offlineCtx.startRendering();
       const channelData = rendered.getChannelData(0);
 
-      // Cek apakah audio benar-benar sunyi total
       let maxAmp = 0;
       for (let i = 0; i < channelData.length; i += 200) {
         const abs = Math.abs(channelData[i]);
         if (abs > maxAmp) maxAmp = abs;
       }
-      if (maxAmp < 0.002) return { wavBlob: null, duration: decoded.duration };
+      if (maxAmp < 0.003) return { wavBlob: null, duration: decoded.duration };
 
       return {
         wavBlob: encodeWav16BitMono(channelData, targetRate),
         duration: decoded.duration
       };
     } catch (e) {
-      // Video tidak punya trek audio (silent B-roll)
       return { wavBlob: null, duration: null };
     }
   }
 
-  // --- Client-Side Keyframe Thumbnail Extractor ---
+  // --- Keyframe & Native Browser Face Detection ---
   function waitForEvent(target, eventName, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -874,13 +948,22 @@
     });
   }
 
-  async function extractKeyframes(file, sampleCount = 4) {
+  async function extractKeyframesAndFaces(file, sampleCount = 4) {
     const url = URL.createObjectURL(file);
     const vid = document.createElement('video');
     vid.muted = true;
     vid.playsInline = true;
     vid.preload = 'metadata';
     vid.src = url;
+
+    let nativeDetector = null;
+    if ('FaceDetector' in window) {
+      try {
+        nativeDetector = new FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+      } catch (e) {
+        nativeDetector = null;
+      }
+    }
 
     try {
       await waitForEvent(vid, 'loadedmetadata');
@@ -893,21 +976,47 @@
       const ctx = canvas.getContext('2d');
 
       const frames = [];
+      const detectedPoints = [];
+
       for (let i = 0; i < sampleCount; i++) {
         const t = Number(((dur * (i + 0.5)) / sampleCount).toFixed(2));
         vid.currentTime = Math.min(t, Math.max(0, dur - 0.1));
         await waitForEvent(vid, 'seeked');
         ctx.drawImage(vid, 0, 0, w, h);
+
+        if (nativeDetector) {
+          try {
+            const faces = await nativeDetector.detect(canvas);
+            if (faces && faces.length > 0) {
+              // Pilih wajah paling besar di frame
+              faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
+              const box = faces[0].boundingBox;
+              detectedPoints.push({
+                x: (box.x + box.width * 0.5) / w,
+                y: (box.y + box.height * 0.45) / h
+              });
+            }
+          } catch (e) {}
+        }
+
         frames.push({
           timeSec: t,
           dataUrl: canvas.toDataURL('image/jpeg', 0.6)
         });
       }
+
+      let nativeFaceFocus = null;
+      if (detectedPoints.length > 0) {
+        const avgX = detectedPoints.reduce((s, p) => s + p.x, 0) / detectedPoints.length;
+        const avgY = detectedPoints.reduce((s, p) => s + p.y, 0) / detectedPoints.length;
+        nativeFaceFocus = { x: Number(avgX.toFixed(3)), y: Number(avgY.toFixed(3)) };
+      }
+
       URL.revokeObjectURL(url);
-      return { duration: dur, frames };
+      return { duration: dur, frames, nativeFaceFocus };
     } catch (e) {
       URL.revokeObjectURL(url);
-      return { duration: 10, frames: [] };
+      return { duration: 10, frames: [], nativeFaceFocus: null };
     }
   }
 
@@ -988,151 +1097,274 @@
     }
   }
 
-  // --- Native Hardware-Accelerated Video & Audio Assembler ---
-  async function assembleVideoNative(storyboard, videoFiles) {
-    const videoEl = document.createElement('video');
-    videoEl.playsInline = true;
-    videoEl.preload = 'auto';
-    videoEl.muted = false;
-    videoEl.volume = 1.0;
+  // --- Smart Face-Priority Draw Helper ---
+  function drawSmartFaceCrop(ctx, videoEl, targetW, targetH, faceFocus) {
+    const vw = videoEl.videoWidth || targetW;
+    const vh = videoEl.videoHeight || targetH;
 
-    const srcUrls = videoFiles.map(f => URL.createObjectURL(f));
-    const firstSeg = storyboard[0];
-    videoEl.src = srcUrls[firstSeg.video_index] || srcUrls[0];
-    await waitForEvent(videoEl, 'loadedmetadata');
+    // Cover scaling: mengisi penuh frame 9:16 atau 16:9 tanpa garis hitam
+    const scale = Math.max(targetW / vw, targetH / vh);
+    const drawW = vw * scale;
+    const drawH = vh * scale;
 
-    let targetW = videoEl.videoWidth || 720;
-    let targetH = videoEl.videoHeight || 1280;
-    const maxShortSide = 720;
-    const shortSide = Math.min(targetW, targetH);
-    if (shortSide > maxShortSide) {
-      const scale = maxShortSide / shortSide;
-      targetW = Math.round((targetW * scale) / 2) * 2;
-      targetH = Math.round((targetH * scale) / 2) * 2;
+    // Titik fokus wajah (default tengah 0.5, 0.45 jika tidak ada wajah)
+    const fx = (faceFocus && typeof faceFocus.x === 'number') ? Math.max(0.1, Math.min(0.9, faceFocus.x)) : 0.5;
+    const fy = (faceFocus && typeof faceFocus.y === 'number') ? Math.max(0.1, Math.min(0.9, faceFocus.y)) : 0.45;
+
+    // Tempatkan posisi wajah pada titik ideal bingkai (tengah horizontal, 42% dari atas agar kepala tidak terpotong)
+    let offsetX = (targetW * 0.5) - (fx * drawW);
+    let offsetY = (targetH * 0.42) - (fy * drawH);
+
+    // Kunci batas tepi agar tidak muncul area kosong di pinggir bingkai
+    const minX = targetW - drawW;
+    const minY = targetH - drawH;
+    offsetX = Math.max(minX, Math.min(0, offsetX));
+    offsetY = Math.max(minY, Math.min(0, offsetY));
+
+    ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
+  }
+
+  // --- Extract Exact Synchronized PCM Audio for Storyboard ---
+  async function buildMergedStereoAudio(storyboard, videoFiles, sampleRate = 44100) {
+    const decodedCache = new Map();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const tempCtx = new AudioCtx();
+
+    for (const seg of storyboard) {
+      const idx = Number(seg.video_index) || 0;
+      if (!decodedCache.has(idx)) {
+        try {
+          const buf = await videoFiles[idx].arrayBuffer();
+          const audioBuf = await tempCtx.decodeAudioData(buf);
+          decodedCache.set(idx, audioBuf);
+        } catch (e) {
+          decodedCache.set(idx, null);
+        }
+      }
+    }
+    await tempCtx.close();
+
+    // Hitung total sampel persis sesuai durasi setiap segmen video
+    const segmentPlans = storyboard.map(seg => {
+      const dur = Math.max(0.4, Number(seg.end_sec) - Number(seg.start_sec));
+      const frameLen = Math.round(dur * sampleRate);
+      return { seg, dur, frameLen };
+    });
+
+    const totalFrames = segmentPlans.reduce((sum, p) => sum + p.frameLen, 0);
+    const leftOut = new Float32Array(totalFrames);
+    const rightOut = new Float32Array(totalFrames);
+
+    let writePos = 0;
+    const fadeSamples = Math.min(Math.round(sampleRate * 0.015), 660); // 15ms micro-fade anti klik
+
+    for (const item of segmentPlans) {
+      const idx = Number(item.seg.video_index) || 0;
+      const srcBuf = decodedCache.get(idx);
+      const startSample = Math.max(0, Math.round((Number(item.seg.start_sec) || 0) * sampleRate));
+
+      if (srcBuf) {
+        // Resample jika sampleRate video sumber berbeda dari 44100Hz
+        let resampled = srcBuf;
+        if (srcBuf.sampleRate !== sampleRate) {
+          const targetCount = Math.ceil(srcBuf.duration * sampleRate);
+          const off = new OfflineAudioContext(srcBuf.numberOfChannels, targetCount, sampleRate);
+          const s = off.createBufferSource();
+          s.buffer = srcBuf;
+          s.connect(off.destination);
+          s.start(0);
+          resampled = await off.startRendering();
+        }
+
+        const ch0 = resampled.getChannelData(0);
+        const ch1 = resampled.numberOfChannels > 1 ? resampled.getChannelData(1) : ch0;
+
+        for (let i = 0; i < item.frameLen; i++) {
+          const srcIdx = startSample + i;
+          let l = srcIdx < ch0.length ? ch0[srcIdx] : 0;
+          let r = srcIdx < ch1.length ? ch1[srcIdx] : 0;
+
+          // Micro fade-in & fade-out antar potongan klip agar transisi suara halus
+          if (i < fadeSamples) {
+            const g = i / fadeSamples;
+            l *= g; r *= g;
+          } else if (i > item.frameLen - fadeSamples) {
+            const g = (item.frameLen - i) / fadeSamples;
+            l *= g; r *= g;
+          }
+
+          leftOut[writePos + i] = l;
+          rightOut[writePos + i] = r;
+        }
+      }
+      writePos += item.frameLen;
     }
 
+    return { leftOut, rightOut, totalFrames, sampleRate };
+  }
+
+  // --- True Hardware MP4 Muxer (WebCodecs + mp4-muxer, Fixed Duration Metadata) ---
+  async function assembleTrueMp4(storyboard, videoFiles, faceFocusMap) {
+    const targetW = selectedAspectRatio === '9:16' ? 720 : 1280;
+    const targetH = selectedAspectRatio === '9:16' ? 1280 : 720;
+    const fps = 30;
+
+    if (typeof Mp4Muxer === 'undefined' || typeof VideoEncoder === 'undefined' || typeof AudioEncoder === 'undefined') {
+      throw new Error('Browser perangkat Anda belum mendukung WebCodecs MP4 Encoder. Gunakan Google Chrome versi terbaru.');
+    }
+
+    const codecCandidates = ['avc1.4d002a', 'avc1.42E01F', 'avc1.42001E'];
+    let validAvcCodec = null;
+    for (const c of codecCandidates) {
+      const check = await VideoEncoder.isConfigSupported({
+        codec: c,
+        width: targetW,
+        height: targetH,
+        bitrate: 3500000,
+        framerate: fps
+      });
+      if (check.supported) {
+        validAvcCodec = c;
+        break;
+      }
+    }
+    if (!validAvcCodec) {
+      throw new Error('Perangkat tidak mendukung encoding H.264 untuk resolusi ini.');
+    }
+
+    setStatus('Menyusun trek audio tersinkronisasi...', 66);
+    const mergedAudio = await buildMergedStereoAudio(storyboard, videoFiles, 44100);
+
+    const muxer = new Mp4Muxer.Muxer({
+      target: new Mp4Muxer.ArrayBufferTarget(),
+      video: {
+        codec: 'avc',
+        width: targetW,
+        height: targetH
+      },
+      audio: {
+        codec: 'aac',
+        numberOfChannels: 2,
+        sampleRate: 44100
+      },
+      fastStart: 'in-memory',
+      firstTimestampBehavior: 'offset'
+    });
+
+    let encodeError = null;
+    const videoEncoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: (e) => { encodeError = e; }
+    });
+    videoEncoder.configure({
+      codec: validAvcCodec,
+      width: targetW,
+      height: targetH,
+      bitrate: 3500000,
+      framerate: fps
+    });
+
+    const audioEncoder = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: (e) => { encodeError = e; }
+    });
+    audioEncoder.configure({
+      codec: 'mp4a.40.2',
+      numberOfChannels: 2,
+      sampleRate: 44100,
+      bitrate: 128000
+    });
+
+    // Encode seluruh audio terlebih dahulu dengan timestamp presisi
+    const chunkSamples = 4096;
+    for (let offset = 0; offset < mergedAudio.totalFrames; offset += chunkSamples) {
+      const len = Math.min(chunkSamples, mergedAudio.totalFrames - offset);
+      const planar = new Float32Array(len * 2);
+      planar.set(mergedAudio.leftOut.subarray(offset, offset + len), 0);
+      planar.set(mergedAudio.rightOut.subarray(offset, offset + len), len);
+
+      const audioData = new AudioData({
+        format: 'f32-planar',
+        sampleRate: 44100,
+        numberOfFrames: len,
+        numberOfChannels: 2,
+        timestamp: Math.round((offset / 44100) * 1_000_000),
+        data: planar
+      });
+      audioEncoder.encode(audioData);
+      audioData.close();
+    }
+
+    // Encode frame video tepat 30 fps dengan Smart Face Crop
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, targetW, targetH);
 
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    const videoEl = document.createElement('video');
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    videoEl.preload = 'auto';
 
-    const sourceNode = audioCtx.createMediaElementSource(videoEl);
-    const destNode = audioCtx.createMediaStreamDestination();
-    sourceNode.connect(destNode);
+    const srcUrls = videoFiles.map(f => URL.createObjectURL(f));
+    let currentLoadedIdx = -1;
+    let globalFrameIdx = 0;
+    const frameDurationUs = Math.round(1_000_000 / fps);
 
-    // Jaga aliran audio tetap aktif walau klip B-roll tidak bersuara
-    const keepAliveOsc = audioCtx.createOscillator();
-    const keepAliveGain = audioCtx.createGain();
-    keepAliveGain.gain.value = 0.0001;
-    keepAliveOsc.connect(keepAliveGain);
-    keepAliveGain.connect(destNode);
-    keepAliveOsc.start();
-
-    const canvasStream = canvas.captureStream(30);
-    const combinedStream = new MediaStream([
-      ...canvasStream.getVideoTracks(),
-      ...destNode.stream.getAudioTracks()
-    ]);
-
-    const mimeCandidates = [
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4',
-      'video/webm;codecs=vp9,opus',
-      'video/webm'
-    ];
-    const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
-    const recorder = chosenMime
-      ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 3500000 })
-      : new MediaRecorder(combinedStream);
-
-    const chunks = [];
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunks.push(e.data);
-    };
-    const stopPromise = new Promise(resolve => { recorder.onstop = resolve; });
-
-    recorder.start(250);
-    let currentLoadedIndex = firstSeg.video_index;
-
-    for (let i = 0; i < storyboard.length; i++) {
-      const seg = storyboard[i];
+    for (let sIdx = 0; sIdx < storyboard.length; sIdx++) {
+      if (encodeError) throw encodeError;
+      const seg = storyboard[sIdx];
       const vIdx = Number(seg.video_index) || 0;
-      setStatus(`Merakit klip ${i + 1}/${storyboard.length} (${seg.stage})...`, 68 + Math.round((i / storyboard.length) * 26));
+      const dur = Math.max(0.4, Number(seg.end_sec) - Number(seg.start_sec));
+      const clipFrames = Math.max(1, Math.round(dur * fps));
+      const faceFocus = faceFocusMap[vIdx] || { x: 0.5, y: 0.45 };
 
-      if (currentLoadedIndex !== vIdx) {
-        videoEl.src = srcUrls[vIdx] || srcUrls[0];
+      setStatus(`Merender klip ${sIdx + 1}/${storyboard.length} (${seg.stage} • ${selectedAspectRatio})...`, 70 + Math.round((sIdx / storyboard.length) * 25));
+
+      if (currentLoadedIdx !== vIdx) {
+        videoEl.src = srcUrls[vIdx];
         await waitForEvent(videoEl, 'loadedmetadata');
-        currentLoadedIndex = vIdx;
+        currentLoadedIdx = vIdx;
       }
 
-      const safeStart = Math.max(0, Math.min(Number(seg.start_sec) || 0, Math.max(0, videoEl.duration - 0.4)));
-      const safeEnd = Math.min(videoEl.duration || Number(seg.end_sec), Math.max(safeStart + 0.4, Number(seg.end_sec)));
+      const maxTime = Math.max(0, (videoEl.duration || seg.end_sec) - 0.04);
 
-      videoEl.currentTime = safeStart;
-      await waitForEvent(videoEl, 'seeked');
+      for (let f = 0; f < clipFrames; f++) {
+        if (encodeError) throw encodeError;
+        const seekTarget = Math.min(maxTime, Math.max(0, Number(seg.start_sec) + (f / fps)));
+        videoEl.currentTime = seekTarget;
+        await waitForEvent(videoEl, 'seeked');
 
-      await new Promise((resolveSeg) => {
-        let finished = false;
-        let rafId = null;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, targetW, targetH);
+        drawSmartFaceCrop(ctx, videoEl, targetW, targetH, faceFocus);
 
-        function finishClip() {
-          if (finished) return;
-          finished = true;
-          if (rafId) cancelAnimationFrame(rafId);
-          videoEl.pause();
-          videoEl.removeEventListener('ended', finishClip);
-          resolveSeg();
-        }
-
-        function drawFrame() {
-          if (finished) return;
-          const vw = videoEl.videoWidth || targetW;
-          const vh = videoEl.videoHeight || targetH;
-          const ratio = Math.min(targetW / vw, targetH / vh);
-          const drawW = vw * ratio;
-          const drawH = vh * ratio;
-          const offsetX = (targetW - drawW) / 2;
-          const offsetY = (targetH - drawH) / 2;
-
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(0, 0, targetW, targetH);
-          ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
-
-          if (videoEl.currentTime >= safeEnd || videoEl.ended) {
-            finishClip();
-            return;
-          }
-          rafId = requestAnimationFrame(drawFrame);
-        }
-
-        videoEl.addEventListener('ended', finishClip);
-        videoEl.play().then(() => {
-          rafId = requestAnimationFrame(drawFrame);
-        }).catch(() => {
-          finishClip();
+        const timestampUs = globalFrameIdx * frameDurationUs;
+        const frame = new VideoFrame(canvas, {
+          timestamp: timestampUs,
+          duration: frameDurationUs
         });
-      });
+        videoEncoder.encode(frame, { keyFrame: globalFrameIdx % 30 === 0 });
+        frame.close();
+
+        if (videoEncoder.encodeQueueSize > 8) {
+          await videoEncoder.flush();
+        }
+        globalFrameIdx++;
+      }
     }
 
-    setStatus('Menyimpan hasil akhir ke format video...', 96);
-    recorder.stop();
-    await stopPromise;
+    setStatus('Menyelesaikan pengemasan file MP4 standar...', 97);
+    await videoEncoder.flush();
+    await audioEncoder.flush();
+    videoEncoder.close();
+    audioEncoder.close();
+    muxer.finalize();
 
-    keepAliveOsc.stop();
-    await audioCtx.close();
     srcUrls.forEach(u => URL.revokeObjectURL(u));
 
-    const finalType = chosenMime.includes('webm') ? 'video/webm' : 'video/mp4';
-    return {
-      blob: new Blob(chunks, { type: finalType }),
-      ext: finalType === 'video/webm' ? 'webm' : 'mp4'
-    };
+    const { buffer } = muxer.target;
+    return new Blob([buffer], { type: 'video/mp4' });
   }
 
   // --- Main Pipeline ---
@@ -1150,7 +1382,7 @@
     }
     if (selectedVideoFiles.length === 0) {
       if (driveLinks) {
-        return alert('Link Google Drive akan diaktifkan setelah tes lokal ini berhasil. Pilih minimal 1 video dari Galeri HP terlebih dahulu.');
+        return alert('Link Google Drive akan diaktifkan pada tahap lanjutan. Pilih minimal 1 video dari Galeri HP terlebih dahulu.');
       }
       return alert('Pilih minimal 1 file video bahan mentah.');
     }
@@ -1168,17 +1400,16 @@
       setStatus('Menghubungkan ke server cepat Groq AI...', 8);
       const models = await discoverGroqModels(apiKey);
 
-      // Langkah 1: Ekstrak audio ringan & cuplikan frame di HP + transkrip Whisper
       if (!isReroll || !cachedMediaAnalysis) {
         const videoSummaries = [];
 
         for (let i = 0; i < selectedVideoFiles.length; i++) {
           const vf = selectedVideoFiles[i];
-          setStatus(`Memindai audio & visual video (${i + 1}/${selectedVideoFiles.length}): ${vf.name}...`, 12 + Math.round((i / selectedVideoFiles.length) * 28));
+          setStatus(`Memindai audio, visual & posisi wajah (${i + 1}/${selectedVideoFiles.length}): ${vf.name}...`, 12 + Math.round((i / selectedVideoFiles.length) * 28));
 
           const [audioInfo, kfInfo] = await Promise.all([
             extractAudioWav(vf),
-            extractKeyframes(vf, 4)
+            extractKeyframesAndFaces(vf, 4)
           ]);
 
           let speechSegments = [];
@@ -1192,20 +1423,31 @@
             duration_sec: Number((audioInfo.duration || kfInfo.duration || 10).toFixed(2)),
             has_speech: speechSegments.length > 0,
             speech_segments: speechSegments,
-            keyframes: kfInfo.frames
+            keyframes: kfInfo.frames,
+            native_face_focus: kfInfo.nativeFaceFocus
           });
         }
 
-        // Langkah 2: Baca Screenshot Brief + Visual Keyframes lewat Groq Vision (jika tersedia)
         let visualAndBriefReport = '';
+        let aiFaceMap = {};
+
         if (models.visionModel && (selectedBriefFile || videoSummaries.some(v => v.keyframes.length > 0))) {
-          setStatus('Membaca screenshot brief & adegan visual video...', 44);
+          setStatus('Membaca screenshot brief, adegan B-roll & titik fokus wajah...', 44);
           const visionContent = [
             {
               type: 'text',
-              text: `Analisis gambar-gambar berikut secara ringkas dalam Bahasa Indonesia:
-1. Jika ada gambar pertama berupa screenshot brief konten, tuliskan seluruh aturan wajib, target durasi, poin utama, dan larangan dari brief tersebut.
-2. Untuk setiap cuplikan frame video yang dilampirkan, jelaskan secara singkat apa yang terlihat pada detik tersebut (objek, produk, tindakan, kualitas visual).`
+              text: `Analisis gambar-gambar berikut dan kembalikan HANYA JSON valid dengan skema:
+{
+  "brief_summary": "ringkasan aturan wajib, target durasi, dan larangan dari screenshot brief (atau kosong jika tidak ada gambar brief)",
+  "videos": [
+    {
+      "video_index": 0,
+      "visual_description": "deskripsi singkat isi adegan (misal: vlog selfie bicara, pemandangan perjalanan jalan raya, produk, dll)",
+      "face_focus": { "x": 0.5, "y": 0.4 }
+    }
+  ]
+}
+Catatan: "face_focus" adalah titik tengah wajah manusia utama dalam koordinat normalisasi 0.0 sampai 1.0 (x=0 kiri, x=1 kanan, y=0 atas, y=1 bawah). Isi null jika tidak ada wajah manusia di video tersebut.`
             }
           ];
 
@@ -1215,11 +1457,13 @@
             visionContent.push({ type: 'image_url', image_url: { url: briefDataUrl } });
           }
 
-          // Kirim maksimal 2 frame per video agar ringan dan cepat
           videoSummaries.forEach(v => {
-            const picked = [v.keyframes[0], v.keyframes[v.keyframes.length - 1]].filter(Boolean);
-            picked.forEach(f => {
-              visionContent.push({ type: 'text', text: `[Cuplikan Video Index ${v.video_index} (${v.file_name}) pada detik ${f.timeSec}s]:` });
+            // Kirim semua 4 frame untuk video tanpa suara (B-roll), dan 2 frame untuk video bicara
+            const framesToSend = v.has_speech
+              ? [v.keyframes[0], v.keyframes[v.keyframes.length - 1]].filter(Boolean)
+              : v.keyframes;
+            framesToSend.forEach(f => {
+              visionContent.push({ type: 'text', text: `[Video Index ${v.video_index} (${v.file_name}) detik ${f.timeSec}s]:` });
               visionContent.push({ type: 'image_url', image_url: { url: f.dataUrl } });
             });
           });
@@ -1228,20 +1472,32 @@
             const visRes = await groqChatCompletion(apiKey, {
               model: models.visionModel,
               messages: [{ role: 'user', content: visionContent }],
-              temperature: 0.2,
+              response_format: { type: 'json_object' },
+              temperature: 0.15,
               max_tokens: 1024
             });
-            visualAndBriefReport = visRes.choices?.[0]?.message?.content || '';
+            const visParsed = JSON.parse(visRes.choices?.[0]?.message?.content || '{}');
+            visualAndBriefReport = JSON.stringify(visParsed, null, 2);
+            (visParsed.videos || []).forEach(item => {
+              if (item && typeof item.video_index === 'number' && item.face_focus) {
+                aiFaceMap[item.video_index] = item.face_focus;
+              }
+            });
           } catch (visErr) {
-            visualAndBriefReport = 'Catatan visual tidak tersedia, gunakan transkrip audio dan catatan brief teks.';
+            visualAndBriefReport = 'Gunakan data transkrip audio dan catatan brief pengguna.';
           }
         }
 
-        cachedMediaAnalysis = { videoSummaries, visualAndBriefReport };
+        // Gabungkan deteksi wajah native browser & AI Vision
+        const faceFocusMap = {};
+        videoSummaries.forEach(v => {
+          faceFocusMap[v.video_index] = v.native_face_focus || aiFaceMap[v.video_index] || { x: 0.5, y: 0.45 };
+        });
+
+        cachedMediaAnalysis = { videoSummaries, visualAndBriefReport, faceFocusMap };
       }
 
-      // Langkah 3: Susun Storyboard Hook - Isi - Ending Sadar Kalimat
-      setStatus('Menyusun storyboard Hook — Isi — Ending sadar kalimat...', 55);
+      setStatus('Menyusun storyboard Hook — Isi — Ending (memadukan bicara & B-roll)...', 55);
 
       const cleanCatalog = cachedMediaAnalysis.videoSummaries.map(v => ({
         video_index: v.video_index,
@@ -1252,31 +1508,30 @@
       }));
 
       const plannerPrompt = `Kamu adalah Senior AI Video Editor otomatis untuk "Clip Tools".
-Susun storyboard rough cut berstruktur: Hook -> Isi -> Ending berdasarkan data transkrip audio ber-timestamp, laporan visual, dan aturan brief berikut.
+Susun storyboard rough cut berstruktur: Hook -> Isi -> Ending dengan rasio target ${selectedAspectRatio}.
 
-ATURAN WAJIB PEMOTONGAN SADAR AUDIO (SANGAT PENTING):
-1. Jika video memiliki "has_speech": true, gunakan titik mulai ("start") dan selesai ("end") dari daftar "speech_segments" (boleh menambahkan jeda napas ±0.25 detik, tanpa melewati batas "duration_sec" video).
-2. DILARANG KERAS memotong di tengah kalimat atau memutus ucapan pembicara yang belum selesai! Satu segmen ucapan harus utuh dari awal kalimat hingga titik selesai kalimat.
-3. Jika video memiliki "has_speech": false (B-roll tanpa bicara), bebas memilih rentang detik terbaik antara 0 hingga "duration_sec".
-4. Susun alur logis: "Hook" (3-6 detik pembuka menarik), "Isi" (poin inti sesuai brief), dan "Ending" (penutup/ajakan).
-${isReroll ? '5. PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Pilih kombinasi hook atau urutan klip yang berbeda dari pilihan standar.' : ''}
+ATURAN WAJIB PEMOTONGAN SADAR AUDIO & PEMANFAATAN B-ROLL:
+1. Jika video memiliki "has_speech": true, gunakan titik mulai ("start") dan selesai ("end") dari daftar "speech_segments" (boleh menambah jeda napas ±0.25 detik tanpa melebihi "duration_sec"). DILARANG KERAS memotong di tengah kalimat!
+2. Jika pengguna memberikan video tanpa suara / B-roll / klip perjalanan ("has_speech": false) bersamaan dengan video bersuara, WAJIB ikut sertakan potongan B-roll tersebut (misalnya 2–4 detik sebagai sisipan visual/cutaway, pembuka suasana, atau penutup) agar seluruh bahan video termanfaatkan secara dinamis dan tidak monoton!
+3. Susun alur logis: "Hook" (pembuka menarik), "Isi" (poin utama + sisipan B-roll bila ada), dan "Ending" (penutup).
+${isReroll ? '4. PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Buat variasi urutan klip atau sudut pemilihan yang berbeda.' : ''}
 
 DATA BAHAN VIDEO & TRANSKRIP TIMESTAMP:
 ${JSON.stringify(cleanCatalog, null, 2)}
 
-HASIL PEMBACAAN SCREENSHOT BRIEF & VISUAL:
-${cachedMediaAnalysis.visualAndBriefReport || 'Tidak ada gambar brief.'}
+LAPORAN VISUAL & BRIEF:
+${cachedMediaAnalysis.visualAndBriefReport || 'Tidak ada laporan visual tambahan.'}
 
-CATATAN BRIEF TAMBAHAN DARI PENGGUNA:
+CATATAN BRIEF PENGGUNA:
 ${briefText || 'Ikuti aturan brief di atas.'}
 
-Kembalikan HANYA objek JSON valid dengan format persis berikut:
+Kembalikan HANYA objek JSON valid dengan skema persis berikut:
 {
   "brief_rules": {
-    "target_duration_text": "string (contoh: 15-20 detik)",
+    "target_duration_text": "string (contoh: 15-25 detik)",
     "key_requirements": ["string"],
     "forbidden_items": ["string"],
-    "compliance_notes": "string evaluasi singkat kesesuaian bahan dengan brief"
+    "compliance_notes": "string evaluasi singkat"
   },
   "storyboard": [
     {
@@ -1284,10 +1539,10 @@ Kembalikan HANYA objek JSON valid dengan format persis berikut:
       "video_index": 0,
       "file_name": "string",
       "start_sec": 0.0,
-      "end_sec": 5.2,
+      "end_sec": 4.5,
       "has_speech": true,
-      "spoken_summary_or_visual": "kalimat utuh yang diucapkan atau deskripsi visual",
-      "selection_reason": "alasan klip dipilih & konfirmasi kalimat tidak terpotong"
+      "spoken_summary_or_visual": "kalimat utuh yang diucapkan atau deskripsi adegan B-roll",
+      "selection_reason": "alasan klip dipilih"
     }
   ],
   "rejected_clips": [
@@ -1306,30 +1561,33 @@ Kembalikan HANYA objek JSON valid dengan format persis berikut:
           { role: 'user', content: plannerPrompt }
         ],
         response_format: { type: 'json_object' },
-        temperature: isReroll ? 0.75 : 0.2
+        temperature: isReroll ? 0.75 : 0.25
       });
 
       const rawJson = planRes.choices?.[0]?.message?.content || '{}';
       const plan = JSON.parse(rawJson);
 
       if (!plan.storyboard || plan.storyboard.length === 0) {
-        throw new Error('AI tidak menemukan segmen video yang sesuai brief. Coba perjelas catatan brief.');
+        throw new Error('AI tidak menemukan segmen video yang sesuai brief.');
       }
 
       renderAnalysisUI(plan);
 
-      // Langkah 4: Rakit Video MP4 di Browser HP
-      setStatus('Memulai perakitan video & audio di browser...', 65);
-      const resultMedia = await assembleVideoNative(plan.storyboard, selectedVideoFiles);
-      const blobUrl = URL.createObjectURL(resultMedia.blob);
+      setStatus(`Merakit MP4 standar (${selectedAspectRatio} • Smart Face Crop)...`, 64);
+      const mp4Blob = await assembleTrueMp4(plan.storyboard, selectedVideoFiles, cachedMediaAnalysis.faceFocusMap);
+      const blobUrl = URL.createObjectURL(mp4Blob);
 
       const player = document.getElementById('previewPlayer');
       const dlLink = document.getElementById('downloadLink');
       player.src = blobUrl;
       dlLink.href = blobUrl;
-      dlLink.download = `ClipTools_${new Date().toISOString().slice(0,10)}.${resultMedia.ext}`;
+      const ratioTag = selectedAspectRatio === '9:16' ? 'Portrait_9x16' : 'Landscape_16x9';
+      dlLink.download = `ClipTools_${ratioTag}_${new Date().toISOString().slice(0,10)}.mp4`;
 
-      setStatus('Selesai! Video siap direview & diunduh.', 100);
+      document.getElementById('outputRatioBadge').textContent =
+        selectedAspectRatio === '9:16' ? '📱 9:16 Portrait (720×1280)' : '🖥️ 16:9 Landscape (1280×720)';
+
+      setStatus('Selesai! File MP4 siap direview & diunduh.', 100);
       document.getElementById('resultSection').classList.remove('hidden');
       document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
 
@@ -1355,7 +1613,7 @@ Kembalikan HANYA objek JSON valid dengan format persis berikut:
           <div class="stat-val">${rules.target_duration_text || '-'}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Durasi Hasil Rakitan</div>
+          <div class="stat-label">Durasi Hasil (${selectedAspectRatio})</div>
           <div class="stat-val" style="color:#fdba74;">${totalDur.toFixed(1)} detik</div>
         </div>
       </div>
@@ -1370,7 +1628,7 @@ Kembalikan HANYA objek JSON valid dengan format persis berikut:
       const tagClass = stageLower === 'hook' ? 'tag-hook' : (stageLower === 'ending' ? 'tag-ending' : 'tag-isi');
       const audioTag = s.has_speech
         ? `<span class="tag tag-speech">🎙️ Bicara Utuh</span>`
-        : `<span class="tag tag-broll">🎬 B-Roll</span>`;
+        : `<span class="tag tag-broll">🎬 B-Roll / Visual</span>`;
       return `
         <div class="sb-card ${cardClass}">
           <div class="sb-top">
