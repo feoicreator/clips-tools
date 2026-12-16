@@ -548,7 +548,7 @@
       </div>
       <div>
         <h1 class="brand-title">Clip Tools</h1>
-        <div class="brand-sub">Groq Fast AI • Smart Face-Crop MP4</div>
+        <div class="brand-sub">Groq Fast AI • Smooth Multi-Clip MP4</div>
       </div>
     </div>
     <button type="button" class="api-pill missing" id="apiStatusPill" onclick="toggleApiDrawer()">
@@ -602,7 +602,7 @@
     </div>
 
     <div style="margin-top:12px;">
-      <textarea id="briefText" placeholder="Catatan tambahan (opsional): misal wajib durasi 15-30 detik, masukkan klip perjalanan, tonjolkan promo..."></textarea>
+      <textarea id="briefText" placeholder="Tulis aturan brief di sini (misal: Buat video dengan rapi, durasi 15-30 detik, masukkan semua klip...)"></textarea>
     </div>
   </section>
 
@@ -643,7 +643,7 @@
         <span class="step-badge">3</span>
         <h2>Bahan Mentah Video</h2>
       </div>
-      <span style="font-size:0.73rem;color:#6ee7b7;">🎙️ Potong Sadar Kalimat</span>
+      <span style="font-size:0.73rem;color:#6ee7b7;">🎙️ Semua Klip Terpakai</span>
     </div>
 
     <div class="tabs">
@@ -662,7 +662,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div class="dz-title">Pilih Video dari Galeri</div>
-        <div class="dz-sub">Bisa gabung video bicara & klip B-roll/perjalanan sekaligus</div>
+        <div class="dz-sub">Semua file video yang dipilih akan dirangkai secara proporsional</div>
       </div>
       <div class="file-list" id="videoFileList"></div>
     </div>
@@ -705,7 +705,7 @@
 
     <section class="card">
       <div class="card-header">
-        <h2>Evaluasi Aturan Brief</h2>
+        <h2>Ringkasan Brief Anda</h2>
       </div>
       <div id="briefSummary"></div>
     </section>
@@ -737,9 +737,8 @@
   let cachedMediaAnalysis = null;
   let selectedVideoFiles = [];
   let selectedBriefFile = null;
-  let selectedAspectRatio = '9:16'; // '9:16' atau '16:9'
+  let selectedAspectRatio = '9:16';
 
-  // --- Aspect Ratio Selection ---
   function selectAspectRatio(ratio) {
     selectedAspectRatio = ratio;
     document.getElementById('btnRatioPortrait').classList.toggle('active', ratio === '9:16');
@@ -834,7 +833,7 @@
           <div class="file-chip-info">
             <span style="font-size:1rem;">🎬</span>
             <div style="min-width:0;">
-              <div class="file-chip-name">${f.name}</div>
+              <div class="file-chip-name">#${idx + 1} • ${f.name}</div>
               <div class="file-chip-size">${mb} MB</div>
             </div>
           </div>
@@ -988,7 +987,6 @@
           try {
             const faces = await nativeDetector.detect(canvas);
             if (faces && faces.length > 0) {
-              // Pilih wajah paling besar di frame
               faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
               const box = faces[0].boundingBox;
               detectedPoints.push({
@@ -1102,20 +1100,16 @@
     const vw = videoEl.videoWidth || targetW;
     const vh = videoEl.videoHeight || targetH;
 
-    // Cover scaling: mengisi penuh frame 9:16 atau 16:9 tanpa garis hitam
     const scale = Math.max(targetW / vw, targetH / vh);
     const drawW = vw * scale;
     const drawH = vh * scale;
 
-    // Titik fokus wajah (default tengah 0.5, 0.45 jika tidak ada wajah)
     const fx = (faceFocus && typeof faceFocus.x === 'number') ? Math.max(0.1, Math.min(0.9, faceFocus.x)) : 0.5;
     const fy = (faceFocus && typeof faceFocus.y === 'number') ? Math.max(0.1, Math.min(0.9, faceFocus.y)) : 0.45;
 
-    // Tempatkan posisi wajah pada titik ideal bingkai (tengah horizontal, 42% dari atas agar kepala tidak terpotong)
     let offsetX = (targetW * 0.5) - (fx * drawW);
     let offsetY = (targetH * 0.42) - (fy * drawH);
 
-    // Kunci batas tepi agar tidak muncul area kosong di pinggir bingkai
     const minX = targetW - drawW;
     const minY = targetH - drawH;
     offsetX = Math.max(minX, Math.min(0, offsetX));
@@ -1124,7 +1118,7 @@
     ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
   }
 
-  // --- Extract Exact Synchronized PCM Audio for Storyboard ---
+  // --- Build Exact Synchronized Stereo Audio ---
   async function buildMergedStereoAudio(storyboard, videoFiles, sampleRate = 44100) {
     const decodedCache = new Map();
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1144,11 +1138,13 @@
     }
     await tempCtx.close();
 
-    // Hitung total sampel persis sesuai durasi setiap segmen video
+    const fps = 30;
     const segmentPlans = storyboard.map(seg => {
-      const dur = Math.max(0.4, Number(seg.end_sec) - Number(seg.start_sec));
-      const frameLen = Math.round(dur * sampleRate);
-      return { seg, dur, frameLen };
+      const rawDur = Math.max(0.5, Number(seg.end_sec) - Number(seg.start_sec));
+      const clipFrames = Math.max(15, Math.round(rawDur * fps));
+      const exactDur = clipFrames / fps;
+      const frameLen = Math.round(exactDur * sampleRate);
+      return { seg, clipFrames, exactDur, frameLen };
     });
 
     const totalFrames = segmentPlans.reduce((sum, p) => sum + p.frameLen, 0);
@@ -1156,7 +1152,7 @@
     const rightOut = new Float32Array(totalFrames);
 
     let writePos = 0;
-    const fadeSamples = Math.min(Math.round(sampleRate * 0.015), 660); // 15ms micro-fade anti klik
+    const fadeSamples = Math.min(Math.round(sampleRate * 0.015), 660);
 
     for (const item of segmentPlans) {
       const idx = Number(item.seg.video_index) || 0;
@@ -1164,7 +1160,6 @@
       const startSample = Math.max(0, Math.round((Number(item.seg.start_sec) || 0) * sampleRate));
 
       if (srcBuf) {
-        // Resample jika sampleRate video sumber berbeda dari 44100Hz
         let resampled = srcBuf;
         if (srcBuf.sampleRate !== sampleRate) {
           const targetCount = Math.ceil(srcBuf.duration * sampleRate);
@@ -1184,7 +1179,6 @@
           let l = srcIdx < ch0.length ? ch0[srcIdx] : 0;
           let r = srcIdx < ch1.length ? ch1[srcIdx] : 0;
 
-          // Micro fade-in & fade-out antar potongan klip agar transisi suara halus
           if (i < fadeSamples) {
             const g = i / fadeSamples;
             l *= g; r *= g;
@@ -1200,17 +1194,18 @@
       writePos += item.frameLen;
     }
 
-    return { leftOut, rightOut, totalFrames, sampleRate };
+    return { leftOut, rightOut, totalFrames, sampleRate, segmentPlans };
   }
 
-  // --- True Hardware MP4 Muxer (WebCodecs + mp4-muxer, Fixed Duration Metadata) ---
-  async function assembleTrueMp4(storyboard, videoFiles, faceFocusMap) {
+  // --- Smooth Real-Time Hardware Playback + True MP4 Muxer ---
+  async function assembleSmoothMp4(storyboard, videoFiles, faceFocusMap) {
     const targetW = selectedAspectRatio === '9:16' ? 720 : 1280;
     const targetH = selectedAspectRatio === '9:16' ? 1280 : 720;
     const fps = 30;
+    const frameDurationUs = Math.round(1_000_000 / fps);
 
     if (typeof Mp4Muxer === 'undefined' || typeof VideoEncoder === 'undefined' || typeof AudioEncoder === 'undefined') {
-      throw new Error('Browser perangkat Anda belum mendukung WebCodecs MP4 Encoder. Gunakan Google Chrome versi terbaru.');
+      throw new Error('Browser perangkat Anda belum mendukung WebCodecs MP4 Encoder. Gunakan Google Chrome terbaru.');
     }
 
     const codecCandidates = ['avc1.4d002a', 'avc1.42E01F', 'avc1.42001E'];
@@ -1275,7 +1270,7 @@
       bitrate: 128000
     });
 
-    // Encode seluruh audio terlebih dahulu dengan timestamp presisi
+    // Encode audio track
     const chunkSamples = 4096;
     for (let offset = 0; offset < mergedAudio.totalFrames; offset += chunkSamples) {
       const len = Math.min(chunkSamples, mergedAudio.totalFrames - offset);
@@ -1295,7 +1290,7 @@
       audioData.close();
     }
 
-    // Encode frame video tepat 30 fps dengan Smart Face Crop
+    // Encode video using smooth hardware playback (1 seek per clip, zero stutter)
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
@@ -1309,17 +1304,27 @@
     const srcUrls = videoFiles.map(f => URL.createObjectURL(f));
     let currentLoadedIdx = -1;
     let globalFrameIdx = 0;
-    const frameDurationUs = Math.round(1_000_000 / fps);
 
-    for (let sIdx = 0; sIdx < storyboard.length; sIdx++) {
+    function encodeCurrentCanvasFrame() {
+      const timestampUs = globalFrameIdx * frameDurationUs;
+      const frame = new VideoFrame(canvas, {
+        timestamp: timestampUs,
+        duration: frameDurationUs
+      });
+      videoEncoder.encode(frame, { keyFrame: globalFrameIdx % 30 === 0 });
+      frame.close();
+      globalFrameIdx++;
+    }
+
+    for (let sIdx = 0; sIdx < mergedAudio.segmentPlans.length; sIdx++) {
       if (encodeError) throw encodeError;
-      const seg = storyboard[sIdx];
+      const planItem = mergedAudio.segmentPlans[sIdx];
+      const seg = planItem.seg;
       const vIdx = Number(seg.video_index) || 0;
-      const dur = Math.max(0.4, Number(seg.end_sec) - Number(seg.start_sec));
-      const clipFrames = Math.max(1, Math.round(dur * fps));
+      const targetFramesForClip = planItem.clipFrames;
       const faceFocus = faceFocusMap[vIdx] || { x: 0.5, y: 0.45 };
 
-      setStatus(`Merender klip ${sIdx + 1}/${storyboard.length} (${seg.stage} • ${selectedAspectRatio})...`, 70 + Math.round((sIdx / storyboard.length) * 25));
+      setStatus(`Merakit klip ${sIdx + 1}/${mergedAudio.segmentPlans.length} (${seg.file_name})...`, 70 + Math.round((sIdx / mergedAudio.segmentPlans.length) * 25));
 
       if (currentLoadedIdx !== vIdx) {
         videoEl.src = srcUrls[vIdx];
@@ -1327,30 +1332,78 @@
         currentLoadedIdx = vIdx;
       }
 
-      const maxTime = Math.max(0, (videoEl.duration || seg.end_sec) - 0.04);
+      const maxSafeStart = Math.max(0, (videoEl.duration || seg.end_sec) - 0.5);
+      const safeStart = Math.max(0, Math.min(Number(seg.start_sec) || 0, maxSafeStart));
 
-      for (let f = 0; f < clipFrames; f++) {
-        if (encodeError) throw encodeError;
-        const seekTarget = Math.min(maxTime, Math.max(0, Number(seg.start_sec) + (f / fps)));
-        videoEl.currentTime = seekTarget;
-        await waitForEvent(videoEl, 'seeked');
+      // Seek sekali saja di awal klip
+      videoEl.currentTime = safeStart;
+      await waitForEvent(videoEl, 'seeked');
 
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, targetW, targetH);
-        drawSmartFaceCrop(ctx, videoEl, targetW, targetH, faceFocus);
+      // Gambar frame awal langsung agar tidak pernah blank
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, targetW, targetH);
+      drawSmartFaceCrop(ctx, videoEl, targetW, targetH, faceFocus);
 
-        const timestampUs = globalFrameIdx * frameDurationUs;
-        const frame = new VideoFrame(canvas, {
-          timestamp: timestampUs,
-          duration: frameDurationUs
-        });
-        videoEncoder.encode(frame, { keyFrame: globalFrameIdx % 30 === 0 });
-        frame.close();
+      await new Promise((resolveClip) => {
+        let encodedInClip = 0;
+        let done = false;
+        const stepMs = 1000 / fps;
+        let startTimeMs = performance.now();
+        let timerId = null;
 
-        if (videoEncoder.encodeQueueSize > 8) {
-          await videoEncoder.flush();
+        function finishSegment() {
+          if (done) return;
+          done = true;
+          if (timerId) clearInterval(timerId);
+          videoEl.pause();
+          videoEl.removeEventListener('ended', onVideoEnded);
+
+          // Pastikan jumlah frame tepat presisi dengan durasi audio segmen
+          while (encodedInClip < targetFramesForClip) {
+            encodeCurrentCanvasFrame();
+            encodedInClip++;
+          }
+          resolveClip();
         }
-        globalFrameIdx++;
+
+        function onVideoEnded() {
+          finishSegment();
+        }
+
+        videoEl.addEventListener('ended', onVideoEnded);
+
+        videoEl.play().then(() => {
+          startTimeMs = performance.now();
+          timerId = setInterval(() => {
+            if (done || encodeError) {
+              finishSegment();
+              return;
+            }
+            const elapsedFrames = Math.floor((performance.now() - startTimeMs) / stepMs) + 1;
+            const targetNow = Math.min(targetFramesForClip, elapsedFrames);
+
+            if (targetNow > encodedInClip) {
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, targetW, targetH);
+              drawSmartFaceCrop(ctx, videoEl, targetW, targetH, faceFocus);
+
+              while (encodedInClip < targetNow) {
+                encodeCurrentCanvasFrame();
+                encodedInClip++;
+              }
+            }
+
+            if (encodedInClip >= targetFramesForClip || videoEl.ended) {
+              finishSegment();
+            }
+          }, 16);
+        }).catch(() => {
+          finishSegment();
+        });
+      });
+
+      if (videoEncoder.encodeQueueSize > 12) {
+        await videoEncoder.flush();
       }
     }
 
@@ -1428,26 +1481,27 @@
           });
         }
 
-        let visualAndBriefReport = '';
+        let extractedBriefFromImage = '';
+        let visualDescriptions = '';
         let aiFaceMap = {};
 
         if (models.visionModel && (selectedBriefFile || videoSummaries.some(v => v.keyframes.length > 0))) {
-          setStatus('Membaca screenshot brief, adegan B-roll & titik fokus wajah...', 44);
+          setStatus('Membaca screenshot brief & adegan tiap video...', 44);
           const visionContent = [
             {
               type: 'text',
               text: `Analisis gambar-gambar berikut dan kembalikan HANYA JSON valid dengan skema:
 {
-  "brief_summary": "ringkasan aturan wajib, target durasi, dan larangan dari screenshot brief (atau kosong jika tidak ada gambar brief)",
+  "brief_from_image": "tulis ulang aturan dari screenshot brief jika dilampirkan, atau string kosong jika tidak ada screenshot brief",
   "videos": [
     {
       "video_index": 0,
-      "visual_description": "deskripsi singkat isi adegan (misal: vlog selfie bicara, pemandangan perjalanan jalan raya, produk, dll)",
+      "visual_description": "deskripsi singkat isi adegan",
       "face_focus": { "x": 0.5, "y": 0.4 }
     }
   ]
 }
-Catatan: "face_focus" adalah titik tengah wajah manusia utama dalam koordinat normalisasi 0.0 sampai 1.0 (x=0 kiri, x=1 kanan, y=0 atas, y=1 bawah). Isi null jika tidak ada wajah manusia di video tersebut.`
+Catatan: "face_focus" adalah titik tengah wajah manusia utama (0.0 sampai 1.0), atau null jika tidak ada wajah manusia.`
             }
           ];
 
@@ -1458,7 +1512,6 @@ Catatan: "face_focus" adalah titik tengah wajah manusia utama dalam koordinat no
           }
 
           videoSummaries.forEach(v => {
-            // Kirim semua 4 frame untuk video tanpa suara (B-roll), dan 2 frame untuk video bicara
             const framesToSend = v.has_speech
               ? [v.keyframes[0], v.keyframes[v.keyframes.length - 1]].filter(Boolean)
               : v.keyframes;
@@ -1477,27 +1530,27 @@ Catatan: "face_focus" adalah titik tengah wajah manusia utama dalam koordinat no
               max_tokens: 1024
             });
             const visParsed = JSON.parse(visRes.choices?.[0]?.message?.content || '{}');
-            visualAndBriefReport = JSON.stringify(visParsed, null, 2);
+            extractedBriefFromImage = (visParsed.brief_from_image || '').trim();
+            visualDescriptions = JSON.stringify(visParsed.videos || [], null, 2);
             (visParsed.videos || []).forEach(item => {
               if (item && typeof item.video_index === 'number' && item.face_focus) {
                 aiFaceMap[item.video_index] = item.face_focus;
               }
             });
           } catch (visErr) {
-            visualAndBriefReport = 'Gunakan data transkrip audio dan catatan brief pengguna.';
+            visualDescriptions = 'Gunakan data transkrip audio dan brief pengguna.';
           }
         }
 
-        // Gabungkan deteksi wajah native browser & AI Vision
         const faceFocusMap = {};
         videoSummaries.forEach(v => {
           faceFocusMap[v.video_index] = v.native_face_focus || aiFaceMap[v.video_index] || { x: 0.5, y: 0.45 };
         });
 
-        cachedMediaAnalysis = { videoSummaries, visualAndBriefReport, faceFocusMap };
+        cachedMediaAnalysis = { videoSummaries, extractedBriefFromImage, visualDescriptions, faceFocusMap };
       }
 
-      setStatus('Menyusun storyboard Hook — Isi — Ending (memadukan bicara & B-roll)...', 55);
+      setStatus('Menyusun storyboard dari seluruh bahan video...', 55);
 
       const cleanCatalog = cachedMediaAnalysis.videoSummaries.map(v => ({
         video_index: v.video_index,
@@ -1507,31 +1560,40 @@ Catatan: "face_focus" adalah titik tengah wajah manusia utama dalam koordinat no
         speech_segments: v.speech_segments
       }));
 
+      const totalFilesCount = cleanCatalog.length;
+
       const plannerPrompt = `Kamu adalah Senior AI Video Editor otomatis untuk "Clip Tools".
-Susun storyboard rough cut berstruktur: Hook -> Isi -> Ending dengan rasio target ${selectedAspectRatio}.
+Pengguna mengunggah ${totalFilesCount} file video (video_index 0 sampai ${totalFilesCount - 1}).
 
-ATURAN WAJIB PEMOTONGAN SADAR AUDIO & PEMANFAATAN B-ROLL:
-1. Jika video memiliki "has_speech": true, gunakan titik mulai ("start") dan selesai ("end") dari daftar "speech_segments" (boleh menambah jeda napas ±0.25 detik tanpa melebihi "duration_sec"). DILARANG KERAS memotong di tengah kalimat!
-2. Jika pengguna memberikan video tanpa suara / B-roll / klip perjalanan ("has_speech": false) bersamaan dengan video bersuara, WAJIB ikut sertakan potongan B-roll tersebut (misalnya 2–4 detik sebagai sisipan visual/cutaway, pembuka suasana, atau penutup) agar seluruh bahan video termanfaatkan secara dinamis dan tidak monoton!
-3. Susun alur logis: "Hook" (pembuka menarik), "Isi" (poin utama + sisipan B-roll bila ada), dan "Ending" (penutup).
-${isReroll ? '4. PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Buat variasi urutan klip atau sudut pemilihan yang berbeda.' : ''}
+ATURAN TEKNIS EDITING (INTERNAL — JANGAN DISALIN KE KOLOM "user_brief_summary"):
+1. WAJIB MENGGUNAKAN SEMUA VIDEO UNGGAHAN: Kamu HARUS mengambil minimal 1 klip terbaik dari SETIAP video_index (dari 0 sampai ${totalFilesCount - 1}) agar semua ${totalFilesCount} video yang dimasukkan pengguna terpakai dalam hasil akhir! Jangan hanya mengambil dari 1 file saja.
+2. DILARANG TIMELINE BERTUMPUK: Jangan pernah mengambil dua klip dengan rentang detik yang bertumpuk atau berulang dari video_index yang sama (contoh terlarang: 0.0-2.2s lalu 2.0-8.0s dari file yang sama). Setiap potongan harus merupakan momen berbeda yang rapi.
+3. POTONG SADAR KALIMAT: Jika klip memiliki ucapan ("has_speech": true), ikuti batas "start" dan "end" dari "speech_segments" agar kalimat tidak terpotong di tengah kata. Jika klip tanpa ucapan ("has_speech": false), ambil 2.5–4 detik visual terbaiknya sebagai sisipan B-roll/perjalanan.
+4. Susun alur berurutan: Hook -> Isi -> Ending.
+${isReroll ? '5. PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Pilih kombinasi detik atau urutan klip yang berbeda dari sebelumnya, namun tetap memakai seluruh file video.' : ''}
 
-DATA BAHAN VIDEO & TRANSKRIP TIMESTAMP:
+ATURAN PENULISAN "user_brief_summary" (SANGAT PENTING):
+- Bagian "user_brief_summary" HANYA boleh berisi ringkasan murni dari BRIEF PENGGUNA di bawah ini (jangan pernah mencampurkan aturan teknis internal seperti "potong sadar kalimat" atau mengarang target durasi jika pengguna tidak menuliskannya!).
+- Jika pengguna tidak menuliskan batasan durasi spesifik di brief mereka, isi "target_duration_text" dengan "Fleksibel (sesuai kelengkapan klip)".
+- Jika pengguna tidak menuliskan larangan spesifik di brief mereka, isi "forbidden_items" dengan array kosong [].
+
+DATA ${totalFilesCount} BAHAN VIDEO & TRANSKRIP:
 ${JSON.stringify(cleanCatalog, null, 2)}
 
-LAPORAN VISUAL & BRIEF:
-${cachedMediaAnalysis.visualAndBriefReport || 'Tidak ada laporan visual tambahan.'}
+DESKRIPSI VISUAL TIAP VIDEO:
+${cachedMediaAnalysis.visualDescriptions || '-'}
 
-CATATAN BRIEF PENGGUNA:
-${briefText || 'Ikuti aturan brief di atas.'}
+BRIEF ASLI DARI PENGGUNA:
+- Teks Brief Pengguna: "${briefText || '(Tidak ada teks brief)'}"
+- Teks dari Screenshot Brief: "${cachedMediaAnalysis.extractedBriefFromImage || '(Tidak ada gambar brief)'}"
 
-Kembalikan HANYA objek JSON valid dengan skema persis berikut:
+Kembalikan HANYA JSON valid dengan skema persis berikut:
 {
-  "brief_rules": {
-    "target_duration_text": "string (contoh: 15-25 detik)",
-    "key_requirements": ["string"],
-    "forbidden_items": ["string"],
-    "compliance_notes": "string evaluasi singkat"
+  "user_brief_summary": {
+    "target_duration_text": "string (hanya sesuai tulisan brief pengguna, atau 'Fleksibel (sesuai kelengkapan klip)')",
+    "user_instructions": ["string poin instruksi asli dari brief pengguna saja"],
+    "forbidden_items": ["string larangan asli dari brief pengguna saja, atau kosong []"],
+    "execution_note": "string penjelasan singkat bagaimana ke-${totalFilesCount} video telah digabungkan sesuai brief pengguna"
   },
   "storyboard": [
     {
@@ -1541,8 +1603,8 @@ Kembalikan HANYA objek JSON valid dengan skema persis berikut:
       "start_sec": 0.0,
       "end_sec": 4.5,
       "has_speech": true,
-      "spoken_summary_or_visual": "kalimat utuh yang diucapkan atau deskripsi adegan B-roll",
-      "selection_reason": "alasan klip dipilih"
+      "spoken_summary_or_visual": "kalimat utuh yang diucapkan atau deskripsi visual klip",
+      "selection_reason": "alasan klip ini dipilih"
     }
   ],
   "rejected_clips": [
@@ -1573,8 +1635,8 @@ Kembalikan HANYA objek JSON valid dengan skema persis berikut:
 
       renderAnalysisUI(plan);
 
-      setStatus(`Merakit MP4 standar (${selectedAspectRatio} • Smart Face Crop)...`, 64);
-      const mp4Blob = await assembleTrueMp4(plan.storyboard, selectedVideoFiles, cachedMediaAnalysis.faceFocusMap);
+      setStatus(`Merakit MP4 halus (${selectedAspectRatio} • Smart Face Crop)...`, 64);
+      const mp4Blob = await assembleSmoothMp4(plan.storyboard, selectedVideoFiles, cachedMediaAnalysis.faceFocusMap);
       const blobUrl = URL.createObjectURL(mp4Blob);
 
       const player = document.getElementById('previewPlayer');
@@ -1604,22 +1666,25 @@ Kembalikan HANYA objek JSON valid dengan skema persis berikut:
 
   function renderAnalysisUI(plan) {
     const totalDur = plan.storyboard.reduce((acc, s) => acc + (Number(s.end_sec) - Number(s.start_sec)), 0);
-    const rules = plan.brief_rules || {};
+    const info = plan.user_brief_summary || {};
+    const usedFiles = new Set(plan.storyboard.map(s => s.file_name));
 
     document.getElementById('briefSummary').innerHTML = `
       <div class="stat-grid">
         <div class="stat-box">
-          <div class="stat-label">Target Brief</div>
-          <div class="stat-val">${rules.target_duration_text || '-'}</div>
+          <div class="stat-label">Target Brief Anda</div>
+          <div class="stat-val">${info.target_duration_text || 'Fleksibel'}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Durasi Hasil (${selectedAspectRatio})</div>
+          <div class="stat-label">Durasi Hasil (${usedFiles.size}/${selectedVideoFiles.length} Video)</div>
           <div class="stat-val" style="color:#fdba74;">${totalDur.toFixed(1)} detik</div>
         </div>
       </div>
-      <div class="rule-row"><strong>Syarat Wajib:</strong> ${(rules.key_requirements || []).join(', ') || '-'}</div>
-      <div class="rule-row"><strong>Larangan:</strong> ${(rules.forbidden_items || []).join(', ') || '-'}</div>
-      <div class="rule-row"><strong>Catatan AI:</strong> ${rules.compliance_notes || '-'}</div>
+      <div class="rule-row"><strong>Instruksi Brief Anda:</strong> ${(info.user_instructions || []).join(', ') || '-'}</div>
+      ${(info.forbidden_items && info.forbidden_items.length > 0)
+        ? `<div class="rule-row"><strong>Larangan di Brief:</strong> ${info.forbidden_items.join(', ')}</div>`
+        : ''}
+      <div class="rule-row"><strong>Hasil Penggabungan:</strong> ${info.execution_note || '-'}</div>
     `;
 
     document.getElementById('storyboardList').innerHTML = plan.storyboard.map((s, idx) => {
