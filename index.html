@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Clip Tools — AI Auto Clipper</title>
+  <title>Clip Tools — Groq AI Auto Clipper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,15 +12,12 @@
       --bg: #080b12;
       --surface: #111623;
       --surface-2: #182032;
-      --surface-hover: #1e283d;
       --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(99, 102, 241, 0.6);
-      --primary: #6366f1;
-      --primary-grad: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+      --border-focus: rgba(249, 115, 22, 0.6);
+      --primary: #f97316;
+      --primary-grad: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
       --success: #10b981;
       --success-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      --warn: #f59e0b;
-      --danger: #f43f5e;
       --text: #f8fafc;
       --text-dim: #94a3b8;
       --text-muted: #64748b;
@@ -38,8 +35,8 @@
       margin: 0;
       background: var(--bg);
       background-image:
-        radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.10), transparent 35%);
+        radial-gradient(circle at 15% 0%, rgba(249, 115, 22, 0.13), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(59, 130, 246, 0.10), transparent 35%);
       color: var(--text);
       padding: 16px 16px 104px;
       max-width: 640px;
@@ -65,7 +62,7 @@
       background: var(--primary-grad);
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
       flex-shrink: 0;
     }
     .brand-title {
@@ -101,9 +98,9 @@
       color: #6ee7b7;
     }
     .api-pill.missing {
-      border-color: rgba(245, 158, 11, 0.4);
-      background: rgba(245, 158, 11, 0.12);
-      color: #fcd34d;
+      border-color: rgba(249, 115, 22, 0.45);
+      background: rgba(249, 115, 22, 0.14);
+      color: #fdba74;
     }
     .dot {
       width: 7px;
@@ -135,8 +132,8 @@
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      background: rgba(99, 102, 241, 0.16);
-      color: #a5b4fc;
+      background: rgba(249, 115, 22, 0.16);
+      color: #fdba74;
       font-size: 0.78rem;
       font-weight: 700;
       display: grid;
@@ -167,7 +164,7 @@
     }
     input:focus, textarea:focus {
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
     }
     textarea {
       min-height: 78px;
@@ -195,14 +192,14 @@
     }
     .dropzone:active, .dropzone:hover {
       border-color: var(--primary);
-      background: rgba(99, 102, 241, 0.08);
+      background: rgba(249, 115, 22, 0.08);
     }
     .dz-icon {
       width: 38px;
       height: 38px;
       border-radius: 12px;
       background: var(--surface-2);
-      color: #93c5fd;
+      color: #fdba74;
       display: grid;
       place-items: center;
       margin-bottom: 2px;
@@ -281,8 +278,8 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
     .count-pill {
-      background: rgba(99, 102, 241, 0.22);
-      color: #a5b4fc;
+      background: rgba(249, 115, 22, 0.22);
+      color: #fdba74;
       font-size: 0.68rem;
       padding: 1px 6px;
       border-radius: 999px;
@@ -357,7 +354,7 @@
     .btn-primary {
       background: var(--primary-grad);
       color: #fff;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
     }
     .btn-success {
       background: var(--success-grad);
@@ -398,8 +395,8 @@
 
     .progress-card {
       display: none;
-      background: linear-gradient(180deg, #131b2e 0%, #111623 100%);
-      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: linear-gradient(180deg, #1b1716 0%, #111623 100%);
+      border: 1px solid rgba(249, 115, 22, 0.35);
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
@@ -422,7 +419,7 @@
     .prog-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981);
+      background: linear-gradient(90deg, #f97316, #fbbf24, #10b981);
       border-radius: 999px;
       transition: width 0.35s ease;
     }
@@ -487,7 +484,7 @@
     .timecode {
       font-family: ui-monospace, SFMono-Regular, monospace;
       font-size: 0.76rem;
-      color: #38bdf8;
+      color: #fdba74;
     }
     .sb-text { font-size: 0.84rem; color: var(--text); margin: 4px 0; }
     .sb-reason { font-size: 0.75rem; color: var(--text-dim); }
@@ -510,33 +507,33 @@
     <div class="brand">
       <div class="brand-icon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 3v18"/><path d="M18 3v18"/><path d="M2 8h4"/><path d="M2 16h4"/><path d="M18 8h4"/><path d="M18 16h4"/><polygon points="10 9 15 12 10 15 10 9" fill="white" stroke="none"/>
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
         </svg>
       </div>
       <div>
         <h1 class="brand-title">Clip Tools</h1>
-        <div class="brand-sub">AI Brief & Speech-Aware Clipper</div>
+        <div class="brand-sub">Groq Fast AI • Speech-Aware Clipper</div>
       </div>
     </div>
     <button type="button" class="api-pill missing" id="apiStatusPill" onclick="toggleApiDrawer()">
       <span class="dot"></span>
-      <span id="apiStatusText">Set API Key</span>
+      <span id="apiStatusText">Set Groq Key</span>
     </button>
   </header>
 
   <section class="card" id="apiDrawer">
     <div class="card-header" style="margin-bottom:10px;">
       <div class="card-title-group">
-        <span class="step-badge">🔑</span>
-        <h2>Kunci Gemini AI</h2>
+        <span class="step-badge">⚡</span>
+        <h2>Kunci Groq AI (Gratis & Cepat)</h2>
       </div>
-      <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:0.75rem;color:#93c5fd;text-decoration:none;font-weight:600;">Ambil Gratis ↗</a>
+      <a href="https://console.groq.com/keys" target="_blank" style="font-size:0.75rem;color:#fdba74;text-decoration:none;font-weight:600;">Ambil Gratis ↗</a>
     </div>
     <div class="input-wrap">
-      <input type="password" id="apiKey" placeholder="Tempel API Key (AQ... / AIzaSy...)" />
+      <input type="password" id="apiKey" placeholder="Tempel Groq API Key (gsk_...)" />
       <button type="button" class="btn btn-primary btn-mini" onclick="saveApiKey()">Simpan</button>
     </div>
-    <div class="helper-text">Tersimpan aman di browser HP Anda. Panel otomatis tertutup setelah disimpan.</div>
+    <div class="helper-text">Tersimpan lokal di browser HP Anda. Tanpa upload video mentah ke server sehingga anti antrean.</div>
   </section>
 
   <section class="card">
@@ -593,25 +590,25 @@
     <div id="panelLocal">
       <input type="file" id="videoFiles" accept="video/*" multiple class="hidden" onchange="handleVideosSelect(event)" />
       <div class="dropzone" onclick="document.getElementById('videoFiles').click()">
-        <div class="dz-icon" style="color:#a5b4fc;">
+        <div class="dz-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div class="dz-title">Pilih Video dari Galeri</div>
-        <div class="dz-sub">Bisa pilih banyak video sekaligus (total disarankan &lt;100 MB)</div>
+        <div class="dz-sub">Bisa pilih banyak video sekaligus (hanya audio ringan yang dikirim ke AI)</div>
       </div>
       <div class="file-list" id="videoFileList"></div>
     </div>
 
     <div id="panelDrive" class="hidden">
       <textarea id="driveLinks" oninput="updateDriveCount()" placeholder="Tempel link Google Drive di sini (1 link per baris)&#10;Contoh: https://drive.google.com/file/d/..."></textarea>
-      <div class="helper-text">Khusus file besar &gt;100 MB agar tidak membebani RAM HP (aktif setelah jembatan Apps Script di Langkah 2).</div>
+      <div class="helper-text">Khusus file besar &gt;100 MB (akan diaktifkan setelah tahap lokal ini berjalan mulus).</div>
     </div>
   </section>
 
   <section class="progress-card" id="statusBox">
     <div class="prog-header">
       <span id="statusText">Menyiapkan sistem...</span>
-      <span id="statusPct" style="color:#38bdf8;">0%</span>
+      <span id="statusPct" style="color:#fdba74;">0%</span>
     </div>
     <div class="prog-track">
       <div class="prog-fill" id="progressFill"></div>
@@ -663,20 +660,20 @@
   <div class="bottom-bar">
     <div class="bottom-inner">
       <button type="button" class="btn btn-primary" id="startBtn" onclick="runClipTools(false)">
-        ✨ Analisis & Rakit Video MP4
+        ⚡ Analisis & Rakit Video MP4
       </button>
     </div>
   </div>
 
 <script>
-  let cachedUploadedVideos = [];
+  let cachedMediaAnalysis = null;
   let selectedVideoFiles = [];
   let selectedBriefFile = null;
 
   // --- API Key UI Management ---
   const apiKeyInput = document.getElementById('apiKey');
   function syncApiUI() {
-    const key = (localStorage.getItem('cliptools_gemini_key') || '').trim();
+    const key = (localStorage.getItem('cliptools_groq_key') || '').trim();
     const pill = document.getElementById('apiStatusPill');
     const text = document.getElementById('apiStatusText');
     const drawer = document.getElementById('apiDrawer');
@@ -684,19 +681,19 @@
       apiKeyInput.value = key;
       pill.classList.remove('missing');
       pill.classList.add('ready');
-      text.textContent = 'API Aktif';
+      text.textContent = 'Groq Aktif';
       drawer.classList.add('hidden');
     } else {
       pill.classList.remove('ready');
       pill.classList.add('missing');
-      text.textContent = 'Set API Key';
+      text.textContent = 'Set Groq Key';
       drawer.classList.remove('hidden');
     }
   }
   function saveApiKey() {
     const val = apiKeyInput.value.trim();
-    if (!val) return alert('Tempel Gemini API Key terlebih dahulu.');
-    localStorage.setItem('cliptools_gemini_key', val);
+    if (!val) return alert('Tempel Groq API Key (gsk_...) terlebih dahulu.');
+    localStorage.setItem('cliptools_groq_key', val);
     syncApiUI();
   }
   function toggleApiDrawer() {
@@ -709,6 +706,7 @@
     const file = e.target.files[0];
     if (!file) return;
     selectedBriefFile = file;
+    cachedMediaAnalysis = null;
     document.getElementById('briefFileName').textContent = file.name;
     document.getElementById('briefThumb').src = URL.createObjectURL(file);
     document.getElementById('briefDropzone').classList.add('hidden');
@@ -716,6 +714,7 @@
   }
   function clearBriefImage() {
     selectedBriefFile = null;
+    cachedMediaAnalysis = null;
     document.getElementById('briefImage').value = '';
     document.getElementById('briefPreviewBox').classList.remove('show');
     document.getElementById('briefDropzone').classList.remove('hidden');
@@ -734,14 +733,14 @@
     const files = Array.from(e.target.files);
     if (!files.length) return;
     selectedVideoFiles = [...selectedVideoFiles, ...files];
-    cachedUploadedVideos = [];
+    cachedMediaAnalysis = null;
     e.target.value = '';
     renderVideoFileList();
   }
 
   function removeVideoFile(idx) {
     selectedVideoFiles.splice(idx, 1);
-    cachedUploadedVideos = [];
+    cachedMediaAnalysis = null;
     renderVideoFileList();
   }
 
@@ -785,65 +784,86 @@
     }
   }
 
-  function fileToBase64(file) {
+  function fileToDataURL(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onload = () => resolve(reader.result);
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
   }
 
-  async function uploadToGeminiFileAPI(file, apiKey) {
-    const startRes = await fetch(
-      `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: {
-          'X-Goog-Upload-Protocol': 'resumable',
-          'X-Goog-Upload-Command': 'start',
-          'X-Goog-Upload-Header-Content-Length': file.size,
-          'X-Goog-Upload-Header-Content-Type': file.type || 'video/mp4',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ file: { display_name: file.name } })
-      }
-    );
-    if (!startRes.ok) throw new Error(`Gagal memulai upload ${file.name}`);
-    const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
-
-    const uploadRes = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Length': file.size,
-        'X-Goog-Upload-Offset': '0',
-        'X-Goog-Upload-Command': 'upload, finalize'
-      },
-      body: file
-    });
-    if (!uploadRes.ok) throw new Error(`Gagal mengunggah ${file.name}`);
-    const fileInfo = await uploadRes.json();
-    let fileObj = fileInfo.file;
-
-    while (fileObj.state === 'PROCESSING') {
-      await new Promise(r => setTimeout(r, 2500));
-      const checkRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/${fileObj.name}?key=${encodeURIComponent(apiKey)}`
-      );
-      fileObj = await checkRes.json();
+  // --- Client-Side Lightweight Audio Extractor (16kHz Mono WAV) ---
+  function encodeWav16BitMono(samples, sampleRate) {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++, offset += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
     }
-    if (fileObj.state !== 'ACTIVE') {
-      throw new Error(`File ${file.name} gagal diproses oleh Gemini.`);
-    }
-    return fileObj;
+    return new Blob([buffer], { type: 'audio/wav' });
   }
 
-  // --- Native Browser Hardware-Accelerated Video & Audio Assembler ---
+  async function extractAudioWav(file) {
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const tempCtx = new AudioCtx();
+      const decoded = await tempCtx.decodeAudioData(arrayBuf);
+      await tempCtx.close();
+
+      const targetRate = 16000;
+      const maxDur = Math.min(decoded.duration, 600); // Maksimal 10 menit agar < 20 MB
+      const frameCount = Math.max(1, Math.ceil(maxDur * targetRate));
+      const offlineCtx = new OfflineAudioContext(1, frameCount, targetRate);
+      const src = offlineCtx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offlineCtx.destination);
+      src.start(0);
+      const rendered = await offlineCtx.startRendering();
+      const channelData = rendered.getChannelData(0);
+
+      // Cek apakah audio benar-benar sunyi total
+      let maxAmp = 0;
+      for (let i = 0; i < channelData.length; i += 200) {
+        const abs = Math.abs(channelData[i]);
+        if (abs > maxAmp) maxAmp = abs;
+      }
+      if (maxAmp < 0.002) return { wavBlob: null, duration: decoded.duration };
+
+      return {
+        wavBlob: encodeWav16BitMono(channelData, targetRate),
+        duration: decoded.duration
+      };
+    } catch (e) {
+      // Video tidak punya trek audio (silent B-roll)
+      return { wavBlob: null, duration: null };
+    }
+  }
+
+  // --- Client-Side Keyframe Thumbnail Extractor ---
   function waitForEvent(target, eventName, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         target.removeEventListener(eventName, onEvent);
-        reject(new Error(`Timeout menunggu ${eventName} pada video`));
+        reject(new Error(`Timeout menunggu ${eventName}`));
       }, timeoutMs);
       function onEvent() {
         clearTimeout(timer);
@@ -854,17 +874,129 @@
     });
   }
 
-  async function assembleVideoNative(storyboard, videoSources) {
+  async function extractKeyframes(file, sampleCount = 4) {
+    const url = URL.createObjectURL(file);
+    const vid = document.createElement('video');
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'metadata';
+    vid.src = url;
+
+    try {
+      await waitForEvent(vid, 'loadedmetadata');
+      const dur = vid.duration || 5;
+      const w = 420;
+      const h = Math.max(240, Math.round((vid.videoHeight / (vid.videoWidth || 1)) * w));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      const frames = [];
+      for (let i = 0; i < sampleCount; i++) {
+        const t = Number(((dur * (i + 0.5)) / sampleCount).toFixed(2));
+        vid.currentTime = Math.min(t, Math.max(0, dur - 0.1));
+        await waitForEvent(vid, 'seeked');
+        ctx.drawImage(vid, 0, 0, w, h);
+        frames.push({
+          timeSec: t,
+          dataUrl: canvas.toDataURL('image/jpeg', 0.6)
+        });
+      }
+      URL.revokeObjectURL(url);
+      return { duration: dur, frames };
+    } catch (e) {
+      URL.revokeObjectURL(url);
+      return { duration: 10, frames: [] };
+    }
+  }
+
+  // --- Groq Auto Model Discovery & API Helpers ---
+  async function discoverGroqModels(apiKey) {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { 'Authorization': `Bearer ${apiKey}` }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'Groq API Key tidak valid atau gagal terhubung.');
+    }
+    const data = await res.json();
+    const ids = (data.data || []).filter(m => m.active !== false).map(m => m.id);
+
+    const whisperModel =
+      ids.find(id => id === 'whisper-large-v3-turbo') ||
+      ids.find(id => id.includes('whisper')) ||
+      'whisper-large-v3-turbo';
+
+    const visionModel =
+      ids.find(id => id.includes('llama-4-scout')) ||
+      ids.find(id => id.includes('llama-4-maverick')) ||
+      ids.find(id => /vision|vl/i.test(id)) ||
+      null;
+
+    const textModel =
+      ids.find(id => id === 'openai/gpt-oss-120b') ||
+      ids.find(id => id === 'llama-3.3-70b-versatile') ||
+      ids.find(id => id.includes('qwen') && !/vl|guard/i.test(id)) ||
+      ids.find(id => id.includes('llama-3') && !/vision|guard/i.test(id)) ||
+      'llama-3.3-70b-versatile';
+
+    return { whisperModel, visionModel, textModel };
+  }
+
+  async function transcribeWithGroq(wavBlob, apiKey, whisperModel) {
+    const form = new FormData();
+    form.append('file', wavBlob, 'audio.wav');
+    form.append('model', whisperModel);
+    form.append('response_format', 'verbose_json');
+    form.append('timestamp_granularities[]', 'segment');
+
+    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}` },
+      body: form
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'Gagal menyalin audio dengan Groq Whisper.');
+    }
+    const json = await res.json();
+    return (json.segments || []).map(s => ({
+      start: Number(s.start.toFixed(2)),
+      end: Number(s.end.toFixed(2)),
+      text: (s.text || '').trim()
+    })).filter(s => s.text.length > 0);
+  }
+
+  async function groqChatCompletion(apiKey, bodyPayload) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bodyPayload)
+      });
+      if (res.ok) return await res.json();
+      if (res.status === 429 && attempt === 0) {
+        await new Promise(r => setTimeout(r, 2500));
+        continue;
+      }
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Groq API Error (${res.status})`);
+    }
+  }
+
+  // --- Native Hardware-Accelerated Video & Audio Assembler ---
+  async function assembleVideoNative(storyboard, videoFiles) {
     const videoEl = document.createElement('video');
     videoEl.playsInline = true;
     videoEl.preload = 'auto';
     videoEl.muted = false;
     videoEl.volume = 1.0;
 
-    // Buat URL lokal untuk setiap sumber video
-    const srcUrls = videoSources.map(v => URL.createObjectURL(v.localFile));
-
-    // Muat klip pertama untuk menentukan dimensi kanvas yang proporsional
+    const srcUrls = videoFiles.map(f => URL.createObjectURL(f));
     const firstSeg = storyboard[0];
     videoEl.src = srcUrls[firstSeg.video_index] || srcUrls[0];
     await waitForEvent(videoEl, 'loadedmetadata');
@@ -886,15 +1018,21 @@
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, targetW, targetH);
 
-    // Hubungkan trek audio video ke MediaStream tanpa membunyikan speaker HP
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') {
-      await audioCtx.resume();
-    }
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
     const sourceNode = audioCtx.createMediaElementSource(videoEl);
     const destNode = audioCtx.createMediaStreamDestination();
     sourceNode.connect(destNode);
+
+    // Jaga aliran audio tetap aktif walau klip B-roll tidak bersuara
+    const keepAliveOsc = audioCtx.createOscillator();
+    const keepAliveGain = audioCtx.createGain();
+    keepAliveGain.gain.value = 0.0001;
+    keepAliveOsc.connect(keepAliveGain);
+    keepAliveGain.connect(destNode);
+    keepAliveOsc.start();
 
     const canvasStream = canvas.captureStream(30);
     const combinedStream = new MediaStream([
@@ -917,13 +1055,9 @@
     recorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) chunks.push(e.data);
     };
-
-    const stopPromise = new Promise(resolve => {
-      recorder.onstop = resolve;
-    });
+    const stopPromise = new Promise(resolve => { recorder.onstop = resolve; });
 
     recorder.start(250);
-
     let currentLoadedIndex = firstSeg.video_index;
 
     for (let i = 0; i < storyboard.length; i++) {
@@ -937,8 +1071,8 @@
         currentLoadedIndex = vIdx;
       }
 
-      const safeStart = Math.max(0, Math.min(Number(seg.start_sec) || 0, Math.max(0, videoEl.duration - 0.5)));
-      const safeEnd = Math.min(videoEl.duration || Number(seg.end_sec), Math.max(safeStart + 0.5, Number(seg.end_sec)));
+      const safeStart = Math.max(0, Math.min(Number(seg.start_sec) || 0, Math.max(0, videoEl.duration - 0.4)));
+      const safeEnd = Math.min(videoEl.duration || Number(seg.end_sec), Math.max(safeStart + 0.4, Number(seg.end_sec)));
 
       videoEl.currentTime = safeStart;
       await waitForEvent(videoEl, 'seeked');
@@ -958,7 +1092,6 @@
 
         function drawFrame() {
           if (finished) return;
-          // Gambar frame video secara proporsional di tengah kanvas
           const vw = videoEl.videoWidth || targetW;
           const vh = videoEl.videoHeight || targetH;
           const ratio = Math.min(targetW / vw, targetH / vh);
@@ -991,6 +1124,7 @@
     recorder.stop();
     await stopPromise;
 
+    keepAliveOsc.stop();
     await audioCtx.close();
     srcUrls.forEach(u => URL.revokeObjectURL(u));
 
@@ -1003,20 +1137,20 @@
 
   // --- Main Pipeline ---
   async function runClipTools(isReroll = false) {
-    const apiKey = (localStorage.getItem('cliptools_gemini_key') || apiKeyInput.value).trim();
+    const apiKey = (localStorage.getItem('cliptools_groq_key') || apiKeyInput.value).trim();
     const briefText = document.getElementById('briefText').value.trim();
     const driveLinks = document.getElementById('driveLinks').value.trim();
 
     if (!apiKey) {
       document.getElementById('apiDrawer').classList.remove('hidden');
-      return alert('Masukkan Gemini API Key terlebih dahulu.');
+      return alert('Masukkan Groq API Key (gsk_...) terlebih dahulu.');
     }
     if (!selectedBriefFile && !briefText) {
       return alert('Unggah screenshot brief atau isi catatan brief.');
     }
     if (selectedVideoFiles.length === 0) {
       if (driveLinks) {
-        return alert('Link Google Drive terdeteksi. Fitur penarik otomatis dari Drive >100 MB akan diaktifkan pada langkah berikutnya. Untuk sekarang, pilih minimal 1 video dari Galeri HP.');
+        return alert('Link Google Drive akan diaktifkan setelah tes lokal ini berhasil. Pilih minimal 1 video dari Galeri HP terlebih dahulu.');
       }
       return alert('Pilih minimal 1 file video bahan mentah.');
     }
@@ -1031,61 +1165,118 @@
     statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     try {
-      if (!isReroll || cachedUploadedVideos.length !== selectedVideoFiles.length) {
-        cachedUploadedVideos = [];
+      setStatus('Menghubungkan ke server cepat Groq AI...', 8);
+      const models = await discoverGroqModels(apiKey);
+
+      // Langkah 1: Ekstrak audio ringan & cuplikan frame di HP + transkrip Whisper
+      if (!isReroll || !cachedMediaAnalysis) {
+        const videoSummaries = [];
+
         for (let i = 0; i < selectedVideoFiles.length; i++) {
           const vf = selectedVideoFiles[i];
-          setStatus(`Mengunggah video (${i + 1}/${selectedVideoFiles.length}): ${vf.name}...`, 10 + Math.round((i / selectedVideoFiles.length) * 30));
-          const uploaded = await uploadToGeminiFileAPI(vf, apiKey);
-          cachedUploadedVideos.push({
-            index: i,
-            fileName: vf.name,
-            localFile: vf,
-            uri: uploaded.uri,
-            mimeType: uploaded.mimeType || vf.type || 'video/mp4'
+          setStatus(`Memindai audio & visual video (${i + 1}/${selectedVideoFiles.length}): ${vf.name}...`, 12 + Math.round((i / selectedVideoFiles.length) * 28));
+
+          const [audioInfo, kfInfo] = await Promise.all([
+            extractAudioWav(vf),
+            extractKeyframes(vf, 4)
+          ]);
+
+          let speechSegments = [];
+          if (audioInfo.wavBlob) {
+            speechSegments = await transcribeWithGroq(audioInfo.wavBlob, apiKey, models.whisperModel);
+          }
+
+          videoSummaries.push({
+            video_index: i,
+            file_name: vf.name,
+            duration_sec: Number((audioInfo.duration || kfInfo.duration || 10).toFixed(2)),
+            has_speech: speechSegments.length > 0,
+            speech_segments: speechSegments,
+            keyframes: kfInfo.frames
           });
         }
+
+        // Langkah 2: Baca Screenshot Brief + Visual Keyframes lewat Groq Vision (jika tersedia)
+        let visualAndBriefReport = '';
+        if (models.visionModel && (selectedBriefFile || videoSummaries.some(v => v.keyframes.length > 0))) {
+          setStatus('Membaca screenshot brief & adegan visual video...', 44);
+          const visionContent = [
+            {
+              type: 'text',
+              text: `Analisis gambar-gambar berikut secara ringkas dalam Bahasa Indonesia:
+1. Jika ada gambar pertama berupa screenshot brief konten, tuliskan seluruh aturan wajib, target durasi, poin utama, dan larangan dari brief tersebut.
+2. Untuk setiap cuplikan frame video yang dilampirkan, jelaskan secara singkat apa yang terlihat pada detik tersebut (objek, produk, tindakan, kualitas visual).`
+            }
+          ];
+
+          if (selectedBriefFile) {
+            const briefDataUrl = await fileToDataURL(selectedBriefFile);
+            visionContent.push({ type: 'text', text: '[GAMBAR SCREENSHOT BRIEF]:' });
+            visionContent.push({ type: 'image_url', image_url: { url: briefDataUrl } });
+          }
+
+          // Kirim maksimal 2 frame per video agar ringan dan cepat
+          videoSummaries.forEach(v => {
+            const picked = [v.keyframes[0], v.keyframes[v.keyframes.length - 1]].filter(Boolean);
+            picked.forEach(f => {
+              visionContent.push({ type: 'text', text: `[Cuplikan Video Index ${v.video_index} (${v.file_name}) pada detik ${f.timeSec}s]:` });
+              visionContent.push({ type: 'image_url', image_url: { url: f.dataUrl } });
+            });
+          });
+
+          try {
+            const visRes = await groqChatCompletion(apiKey, {
+              model: models.visionModel,
+              messages: [{ role: 'user', content: visionContent }],
+              temperature: 0.2,
+              max_tokens: 1024
+            });
+            visualAndBriefReport = visRes.choices?.[0]?.message?.content || '';
+          } catch (visErr) {
+            visualAndBriefReport = 'Catatan visual tidak tersedia, gunakan transkrip audio dan catatan brief teks.';
+          }
+        }
+
+        cachedMediaAnalysis = { videoSummaries, visualAndBriefReport };
       }
 
-      setStatus('AI menganalisis brief & mendeteksi batas kalimat bicara...', 50);
+      // Langkah 3: Susun Storyboard Hook - Isi - Ending Sadar Kalimat
+      setStatus('Menyusun storyboard Hook — Isi — Ending sadar kalimat...', 55);
 
-      const parts = [];
-      if (selectedBriefFile) {
-        const b64 = await fileToBase64(selectedBriefFile);
-        parts.push({
-          inline_data: { mime_type: selectedBriefFile.type || 'image/png', data: b64 }
-        });
-      }
+      const cleanCatalog = cachedMediaAnalysis.videoSummaries.map(v => ({
+        video_index: v.video_index,
+        file_name: v.file_name,
+        duration_sec: v.duration_sec,
+        has_speech: v.has_speech,
+        speech_segments: v.speech_segments
+      }));
 
-      cachedUploadedVideos.forEach(v => {
-        parts.push({ text: `FILE VIDEO INDEX ${v.index} (Nama file: "${v.fileName}"):` });
-        parts.push({ file_data: { mime_type: v.mimeType, file_uri: v.uri } });
-      });
-
-      const systemInstruction = `Kamu adalah Senior AI Video Editor otomatis untuk aplikasi "Clip Tools".
-Tugasmu membaca screenshot/teks brief konten, menganalisis seluruh bahan video (baik visual maupun trek audio), memilah momen terbaik, dan menyusun storyboard rough cut berstruktur: Hook -> Isi -> Ending.
+      const plannerPrompt = `Kamu adalah Senior AI Video Editor otomatis untuk "Clip Tools".
+Susun storyboard rough cut berstruktur: Hook -> Isi -> Ending berdasarkan data transkrip audio ber-timestamp, laporan visual, dan aturan brief berikut.
 
 ATURAN WAJIB PEMOTONGAN SADAR AUDIO (SANGAT PENTING):
-1. Periksa apakah setiap kandidat potongan video mengandung suara orang berbicara/narasi ("has_speech": true) atau hanya visual B-roll/musik/hening ("has_speech": false).
-2. JIKA "has_speech" == true:
-   - Titik mulai (start_sec) dan titik selesai (end_sec) WAJIB mengikuti batas penyelesaian satu kalimat atau satu topik pembicaraan yang utuh.
-   - DILARANG KERAS memotong di tengah kata, tengah kalimat, atau saat pembicara belum menyelesaikan maksudnya hanya demi mengejar target detik.
-   - Berikan jeda napas alami sekitar 0.3 hingga 0.5 detik di awal dan akhir ucapan agar transisi terdengar natural.
-3. JIKA "has_speech" == false:
-   - Bebas memotong pada titik aksi visual terbaik (action peak / framing terbaik) agar pas dengan target durasi brief.
+1. Jika video memiliki "has_speech": true, gunakan titik mulai ("start") dan selesai ("end") dari daftar "speech_segments" (boleh menambahkan jeda napas ±0.25 detik, tanpa melewati batas "duration_sec" video).
+2. DILARANG KERAS memotong di tengah kalimat atau memutus ucapan pembicara yang belum selesai! Satu segmen ucapan harus utuh dari awal kalimat hingga titik selesai kalimat.
+3. Jika video memiliki "has_speech": false (B-roll tanpa bicara), bebas memilih rentang detik terbaik antara 0 hingga "duration_sec".
+4. Susun alur logis: "Hook" (3-6 detik pembuka menarik), "Isi" (poin inti sesuai brief), dan "Ending" (penutup/ajakan).
+${isReroll ? '5. PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Pilih kombinasi hook atau urutan klip yang berbeda dari pilihan standar.' : ''}
 
-ATURAN STRUKTUR & OUTPUT:
-- Susun urutan logis: "Hook" (pemikat perhatian 3-6 detik awal), "Isi" (poin inti sesuai brief), dan "Ending" (penutup/CTA).
-- Tidak perlu menambahkan teks layar atau musik latar.
-${isReroll ? '- PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Pilih kombinasi hook atau sudut pengambilan klip yang berbeda dari pilihan standar namun tetap patuh pada brief dan batas kalimat audio.' : ''}
+DATA BAHAN VIDEO & TRANSKRIP TIMESTAMP:
+${JSON.stringify(cleanCatalog, null, 2)}
 
-Kembalikan HANYA JSON valid dengan skema persis berikut:
+HASIL PEMBACAAN SCREENSHOT BRIEF & VISUAL:
+${cachedMediaAnalysis.visualAndBriefReport || 'Tidak ada gambar brief.'}
+
+CATATAN BRIEF TAMBAHAN DARI PENGGUNA:
+${briefText || 'Ikuti aturan brief di atas.'}
+
+Kembalikan HANYA objek JSON valid dengan format persis berikut:
 {
   "brief_rules": {
-    "target_duration_text": "string (contoh: 30-45 detik)",
+    "target_duration_text": "string (contoh: 15-20 detik)",
     "key_requirements": ["string"],
     "forbidden_items": ["string"],
-    "compliance_notes": "string evaluasi singkat apakah bahan mencukupi brief"
+    "compliance_notes": "string evaluasi singkat kesesuaian bahan dengan brief"
   },
   "storyboard": [
     {
@@ -1095,56 +1286,41 @@ Kembalikan HANYA JSON valid dengan skema persis berikut:
       "start_sec": 0.0,
       "end_sec": 5.2,
       "has_speech": true,
-      "spoken_summary_or_visual": "ringkasan kalimat utuh yang diucapkan atau aksi visual",
-      "selection_reason": "alasan klip ini dipilih & konfirmasi kalimat selesai utuh"
+      "spoken_summary_or_visual": "kalimat utuh yang diucapkan atau deskripsi visual",
+      "selection_reason": "alasan klip dipilih & konfirmasi kalimat tidak terpotong"
     }
   ],
   "rejected_clips": [
     {
       "file_name": "string",
       "time_range": "string",
-      "reason": "alasan bagian ini dibuang (misal: dead air, buram, melanggar brief, atau repetitif)"
+      "reason": "alasan bagian ini tidak dipakai"
     }
   ]
 }`;
 
-      parts.push({
-        text: `Catatan brief tambahan dari pengguna: ${briefText || 'Tidak ada catatan tambahan, ikuti gambar brief sepenuhnya.'}\nSilakan analisis semua bahan dan hasilkan JSON storyboard.`
+      const planRes = await groqChatCompletion(apiKey, {
+        model: models.textModel,
+        messages: [
+          { role: 'system', content: 'Kamu selalu menjawab hanya dalam format JSON valid sesuai skema yang diminta.' },
+          { role: 'user', content: plannerPrompt }
+        ],
+        response_format: { type: 'json_object' },
+        temperature: isReroll ? 0.75 : 0.2
       });
 
-      const genRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: 'user', parts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: isReroll ? 0.75 : 0.25
-            }
-          })
-        }
-      );
-
-      if (!genRes.ok) {
-        const errData = await genRes.json();
-        throw new Error(errData.error?.message || 'Gagal menganalisis brief & video.');
-      }
-
-      const genJson = await genRes.json();
-      const rawText = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
-      const plan = JSON.parse(rawText);
+      const rawJson = planRes.choices?.[0]?.message?.content || '{}';
+      const plan = JSON.parse(rawJson);
 
       if (!plan.storyboard || plan.storyboard.length === 0) {
-        throw new Error('AI tidak menemukan segmen video yang sesuai brief. Coba perjelas catatan brief atau tambah bahan video.');
+        throw new Error('AI tidak menemukan segmen video yang sesuai brief. Coba perjelas catatan brief.');
       }
 
       renderAnalysisUI(plan);
 
+      // Langkah 4: Rakit Video MP4 di Browser HP
       setStatus('Memulai perakitan video & audio di browser...', 65);
-      const resultMedia = await assembleVideoNative(plan.storyboard, cachedUploadedVideos);
+      const resultMedia = await assembleVideoNative(plan.storyboard, selectedVideoFiles);
       const blobUrl = URL.createObjectURL(resultMedia.blob);
 
       const player = document.getElementById('previewPlayer');
@@ -1180,7 +1356,7 @@ Kembalikan HANYA JSON valid dengan skema persis berikut:
         </div>
         <div class="stat-box">
           <div class="stat-label">Durasi Hasil Rakitan</div>
-          <div class="stat-val" style="color:#38bdf8;">${totalDur.toFixed(1)} detik</div>
+          <div class="stat-val" style="color:#fdba74;">${totalDur.toFixed(1)} detik</div>
         </div>
       </div>
       <div class="rule-row"><strong>Syarat Wajib:</strong> ${(rules.key_requirements || []).join(', ') || '-'}</div>
