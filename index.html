@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clip Tools — AI Auto Clipper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #111623;
+      --surface-2: #182032;
+      --surface-hover: #1e283d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.6);
+      --primary: #6366f1;
+      --primary-grad: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+      --success: #10b981;
+      --success-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --radius: 20px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.10), transparent 35%);
+      color: var(--text);
+      padding: 16px 16px 104px;
+      max-width: 640px;
+      margin-inline: auto;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--primary-grad);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .api-pill.ready {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+    }
+    .api-pill.missing {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Inputs */
+    .input-wrap {
+      position: relative;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="password"], input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Custom Upload Dropzone */
+    .dropzone {
+      border: 1.5px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(24, 32, 50, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .dropzone:active, .dropzone:hover {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .dz-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: #93c5fd;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .dz-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .dz-sub {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    /* Brief Image Preview */
+    .brief-preview {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+    .brief-preview.show { display: flex; }
+    .brief-preview img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #000;
+      flex-shrink: 0;
+    }
+    .brief-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .brief-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brief-tag {
+      font-size: 0.72rem;
+      color: #6ee7b7;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .count-pill {
+      background: rgba(99, 102, 241, 0.22);
+      color: #a5b4fc;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* File Chips */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+    }
+    .file-chip-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-chip-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-chip-size {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: var(--text-dim);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+    .icon-btn:hover { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, opacity 0.2s;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+    .btn-success {
+      background: var(--success-grad);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 0.86rem;
+      padding: 12px;
+    }
+    .btn-mini {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 11, 18, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .bottom-inner {
+      max-width: 640px;
+      margin-inline: auto;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      display: none;
+      background: linear-gradient(180deg, #131b2e 0%, #111623 100%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .progress-card.active { display: block; }
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .prog-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Result & Storyboard */
+    video {
+      width: 100%;
+      max-height: 440px;
+      background: #000;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.7rem; color: var(--text-dim); }
+    .stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+
+    .sb-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .sb-card.hook { border-left-color: #f43f5e; }
+    .sb-card.isi { border-left-color: #3b82f6; }
+    .sb-card.ending { border-left-color: #10b981; }
+
+    .sb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .tag-hook { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .tag-isi { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+    .tag-ending { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .tag-speech { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .tag-broll { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .timecode {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.76rem;
+      color: #38bdf8;
+    }
+    .sb-text { font-size: 0.84rem; color: var(--text); margin: 4px 0; }
+    .sb-reason { font-size: 0.75rem; color: var(--text-dim); }
+
+    .rule-row {
+      font-size: 0.82rem;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .rule-row strong { color: var(--text); }
+    .rule-row:last-child { border-bottom: none; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3v18"/><path d="M18 3v18"/><path d="M2 8h4"/><path d="M2 16h4"/><path d="M18 8h4"/><path d="M18 16h4"/><polygon points="10 9 15 12 10 15 10 9" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Clip Tools</h1>
+        <div class="brand-sub">AI Brief & Speech-Aware Clipper</div>
+      </div>
+    </div>
+    <button type="button" class="api-pill missing" id="apiStatusPill" onclick="toggleApiDrawer()">
+      <span class="dot"></span>
+      <span id="apiStatusText">Set API Key</span>
+    </button>
+  </header>
+
+  <!-- Collapsible API Key Drawer -->
+  <section class="card" id="apiDrawer">
+    <div class="card-header" style="margin-bottom:10px;">
+      <div class="card-title-group">
+        <span class="step-badge">🔑</span>
+        <h2>Kunci Gemini AI</h2>
+      </div>
+      <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:0.75rem;color:#93c5fd;text-decoration:none;font-weight:600;">Ambil Gratis ↗</a>
+    </div>
+    <div class="input-wrap">
+      <input type="password" id="apiKey" placeholder="Tempel API Key (AIzaSy...)" />
+      <button type="button" class="btn btn-primary btn-mini" onclick="saveApiKey()">Simpan</button>
+    </div>
+    <div class="helper-text">Tersimpan aman di browser HP Anda. Panel otomatis tertutup setelah disimpan.</div>
+  </section>
+
+  <!-- Step 1: Brief Konten -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="step-badge">1</span>
+        <h2>Brief & Aturan Konten</h2>
+      </div>
+      <span style="font-size:0.73rem;color:var(--text-muted);">konten.com</span>
+    </div>
+
+    <input type="file" id="briefImage" accept="image/*" class="hidden" onchange="handleBriefSelect(event)" />
+
+    <div class="dropzone" id="briefDropzone" onclick="document.getElementById('briefImage').click()">
+      <div class="dz-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div class="dz-title">Upload Screenshot Brief</div>
+      <div class="dz-sub">Ketuk untuk pilih gambar ketentuan dari galeri</div>
+    </div>
+
+    <div class="brief-preview" id="briefPreviewBox">
+      <img id="briefThumb" alt="Preview Brief" />
+      <div class="brief-meta">
+        <div class="brief-name" id="briefFileName">brief.png</div>
+        <div class="brief-tag">✓ Siap dibaca AI</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="clearBriefImage()" title="Hapus gambar">✕</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <textarea id="briefText" placeholder="Catatan tambahan (opsional): misal wajib durasi 30-45 detik, tonjolkan promo, tanpa watermark..."></textarea>
+    </div>
+  </section>
+
+  <!-- Step 2: Bahan Mentah Video -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="step-badge">2</span>
+        <h2>Bahan Mentah Video</h2>
+      </div>
+      <span style="font-size:0.73rem;color:#6ee7b7;">🎙️ Potong Sadar Kalimat</span>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLocalBtn" onclick="switchMediaTab('local')">
+        📁 Galeri HP <span class="count-pill" id="localCount">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabDriveBtn" onclick="switchMediaTab('drive')">
+        🔗 Link Drive <span class="count-pill" id="driveCount">0</span>
+      </button>
+    </div>
+
+    <!-- Tab Galeri HP -->
+    <div id="panelLocal">
+      <input type="file" id="videoFiles" accept="video/*" multiple class="hidden" onchange="handleVideosSelect(event)" />
+      <div class="dropzone" onclick="document.getElementById('videoFiles').click()">
+        <div class="dz-icon" style="color:#a5b4fc;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="dz-title">Pilih Video dari Galeri</div>
+        <div class="dz-sub">Bisa pilih banyak video sekaligus (total disarankan &lt;100 MB)</div>
+      </div>
+      <div class="file-list" id="videoFileList"></div>
+    </div>
+
+    <!-- Tab Link Drive -->
+    <div id="panelDrive" class="hidden">
+      <textarea id="driveLinks" oninput="updateDriveCount()" placeholder="Tempel link Google Drive di sini (1 link per baris)&#10;Contoh: https://drive.google.com/file/d/..."></textarea>
+      <div class="helper-text">Khusus file besar &gt;100 MB agar tidak membebani RAM HP (aktif setelah jembatan Apps Script di Langkah 2).</div>
+    </div>
+  </section>
+
+  <!-- Live Progress Box -->
+  <section class="progress-card" id="statusBox">
+    <div class="prog-header">
+      <span id="statusText">Menyiapkan sistem...</span>
+      <span id="statusPct" style="color:#38bdf8;">0%</span>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <!-- Step 3: Output Review -->
+  <div id="resultSection" class="hidden">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="step-badge" style="background:rgba(16,185,129,0.18);color:#6ee7b7;">✓</span>
+          <h2>Hasil Rough Cut MP4</h2>
+        </div>
+        <span style="font-size:0.73rem;color:var(--text-dim);">Siap dipoles</span>
+      </div>
+
+      <video id="previewPlayer" controls playsinline></video>
+
+      <a id="downloadLink" class="btn btn-success" download="ClipTools_RoughCut.mp4">
+        ⬇ Download Hasil Final (.MP4)
+      </a>
+      <button type="button" class="btn btn-ghost" id="rerollBtn" onclick="runClipTools(true)">
+        🔄 Rakit Ulang Alternatif Lain (Ganti Variasi Klip)
+      </button>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Evaluasi Aturan Brief</h2>
+      </div>
+      <div id="briefSummary"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Alur Storyboard Terpilih</h2>
+      </div>
+      <div id="storyboardList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Klip Dibuang AI</h2>
+      </div>
+      <div id="rejectedList"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn btn-primary" id="startBtn" onclick="runClipTools(false)">
+        ✨ Analisis & Rakit Video MP4
+      </button>
+    </div>
+  </div>
+
+<script>
+  const { FFmpeg } = FFmpegWASM;
+  const { fetchFile, toBlobURL } = FFmpegUtil;
+  let ffmpeg = null;
+  let cachedUploadedVideos = [];
+  let selectedVideoFiles = [];
+  let selectedBriefFile = null;
+
+  // --- API Key UI Management ---
+  const apiKeyInput = document.getElementById('apiKey');
+  function syncApiUI() {
+    const key = (localStorage.getItem('cliptools_gemini_key') || '').trim();
+    const pill = document.getElementById('apiStatusPill');
+    const text = document.getElementById('apiStatusText');
+    const drawer = document.getElementById('apiDrawer');
+    if (key) {
+      apiKeyInput.value = key;
+      pill.classList.remove('missing');
+      pill.classList.add('ready');
+      text.textContent = 'API Aktif';
+      drawer.classList.add('hidden');
+    } else {
+      pill.classList.remove('ready');
+      pill.classList.add('missing');
+      text.textContent = 'Set API Key';
+      drawer.classList.remove('hidden');
+    }
+  }
+  function saveApiKey() {
+    const val = apiKeyInput.value.trim();
+    if (!val) return alert('Tempel Gemini API Key terlebih dahulu.');
+    localStorage.setItem('cliptools_gemini_key', val);
+    syncApiUI();
+  }
+  function toggleApiDrawer() {
+    document.getElementById('apiDrawer').classList.toggle('hidden');
+  }
+  syncApiUI();
+
+  // --- Brief Image Handling ---
+  function handleBriefSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    selectedBriefFile = file;
+    document.getElementById('briefFileName').textContent = file.name;
+    document.getElementById('briefThumb').src = URL.createObjectURL(file);
+    document.getElementById('briefDropzone').classList.add('hidden');
+    document.getElementById('briefPreviewBox').classList.add('show');
+  }
+  function clearBriefImage() {
+    selectedBriefFile = null;
+    document.getElementById('briefImage').value = '';
+    document.getElementById('briefPreviewBox').classList.remove('show');
+    document.getElementById('briefDropzone').classList.remove('hidden');
+  }
+
+  // --- Media Tabs & Video List Handling ---
+  function switchMediaTab(tab) {
+    const isLocal = tab === 'local';
+    document.getElementById('tabLocalBtn').classList.toggle('active', isLocal);
+    document.getElementById('tabDriveBtn').classList.toggle('active', !isLocal);
+    document.getElementById('panelLocal').classList.toggle('hidden', !isLocal);
+    document.getElementById('panelDrive').classList.toggle('hidden', isLocal);
+  }
+
+  function handleVideosSelect(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    selectedVideoFiles = [...selectedVideoFiles, ...files];
+    cachedUploadedVideos = []; // Reset cache karena daftar file berubah
+    e.target.value = '';
+    renderVideoFileList();
+  }
+
+  function removeVideoFile(idx) {
+    selectedVideoFiles.splice(idx, 1);
+    cachedUploadedVideos = [];
+    renderVideoFileList();
+  }
+
+  function renderVideoFileList() {
+    document.getElementById('localCount').textContent = selectedVideoFiles.length;
+    const listEl = document.getElementById('videoFileList');
+    if (selectedVideoFiles.length === 0) {
+      listEl.innerHTML = '';
+      return;
+    }
+    listEl.innerHTML = selectedVideoFiles.map((f, idx) => {
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      return `
+        <div class="file-chip">
+          <div class="file-chip-info">
+            <span style="font-size:1rem;">🎬</span>
+            <div style="min-width:0;">
+              <div class="file-chip-name">${f.name}</div>
+              <div class="file-chip-size">${mb} MB</div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" onclick="removeVideoFile(${idx})" title="Hapus video">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateDriveCount() {
+    const lines = document.getElementById('driveLinks').value
+      .split('\n').map(l => l.trim()).filter(Boolean);
+    document.getElementById('driveCount').textContent = lines.length;
+  }
+
+  // --- Status & Helper Functions ---
+  function setStatus(msg, pct) {
+    const box = document.getElementById('statusBox');
+    box.classList.add('active');
+    document.getElementById('statusText').textContent = msg;
+    if (typeof pct === 'number') {
+      document.getElementById('statusPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadToGeminiFileAPI(file, apiKey) {
+    const startRes = await fetch(
+      `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: {
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': file.size,
+          'X-Goog-Upload-Header-Content-Type': file.type || 'video/mp4',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ file: { display_name: file.name } })
+      }
+    );
+    if (!startRes.ok) throw new Error(`Gagal memulai upload ${file.name}`);
+    const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
+
+    const uploadRes = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Length': file.size,
+        'X-Goog-Upload-Offset': '0',
+        'X-Goog-Upload-Command': 'upload, finalize'
+      },
+      body: file
+    });
+    if (!uploadRes.ok) throw new Error(`Gagal mengunggah ${file.name}`);
+    const fileInfo = await uploadRes.json();
+    let fileObj = fileInfo.file;
+
+    while (fileObj.state === 'PROCESSING') {
+      await new Promise(r => setTimeout(r, 2500));
+      const checkRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/${fileObj.name}?key=${encodeURIComponent(apiKey)}`
+      );
+      fileObj = await checkRes.json();
+    }
+    if (fileObj.state !== 'ACTIVE') {
+      throw new Error(`File ${file.name} gagal diproses oleh Gemini.`);
+    }
+    return fileObj;
+  }
+
+  async function initFFmpeg() {
+    if (ffmpeg) return ffmpeg;
+    ffmpeg = new FFmpeg();
+    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm')
+    });
+    return ffmpeg;
+  }
+
+  // --- Main Pipeline ---
+  async function runClipTools(isReroll = false) {
+    const apiKey = (localStorage.getItem('cliptools_gemini_key') || apiKeyInput.value).trim();
+    const briefText = document.getElementById('briefText').value.trim();
+    const driveLinks = document.getElementById('driveLinks').value.trim();
+
+    if (!apiKey) {
+      document.getElementById('apiDrawer').classList.remove('hidden');
+      return alert('Masukkan Gemini API Key terlebih dahulu.');
+    }
+    if (!selectedBriefFile && !briefText) {
+      return alert('Unggah screenshot brief atau isi catatan brief.');
+    }
+    if (selectedVideoFiles.length === 0) {
+      if (driveLinks) {
+        return alert('Link Google Drive terdeteksi. Fitur penarik otomatis dari Drive >100 MB akan diaktifkan pada langkah berikutnya. Untuk sekarang, pilih minimal 1 video dari Galeri HP.');
+      }
+      return alert('Pilih minimal 1 file video bahan mentah.');
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const rerollBtn = document.getElementById('rerollBtn');
+    startBtn.disabled = true;
+    if (rerollBtn) rerollBtn.disabled = true;
+
+    const statusBox = document.getElementById('statusBox');
+    statusBox.classList.add('active');
+    statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    try {
+      if (!isReroll || cachedUploadedVideos.length !== selectedVideoFiles.length) {
+        cachedUploadedVideos = [];
+        for (let i = 0; i < selectedVideoFiles.length; i++) {
+          const vf = selectedVideoFiles[i];
+          setStatus(`Mengunggah video (${i + 1}/${selectedVideoFiles.length}): ${vf.name}...`, 10 + Math.round((i / selectedVideoFiles.length) * 30));
+          const uploaded = await uploadToGeminiFileAPI(vf, apiKey);
+          cachedUploadedVideos.push({
+            index: i,
+            fileName: vf.name,
+            localFile: vf,
+            uri: uploaded.uri,
+            mimeType: uploaded.mimeType || vf.type || 'video/mp4'
+          });
+        }
+      }
+
+      setStatus('AI menganalisis brief & mendeteksi batas kalimat bicara...', 50);
+
+      const parts = [];
+      if (selectedBriefFile) {
+        const b64 = await fileToBase64(selectedBriefFile);
+        parts.push({
+          inline_data: { mime_type: selectedBriefFile.type || 'image/png', data: b64 }
+        });
+      }
+
+      cachedUploadedVideos.forEach(v => {
+        parts.push({ text: `FILE VIDEO INDEX ${v.index} (Nama file: "${v.fileName}"):` });
+        parts.push({ file_data: { mime_type: v.mimeType, file_uri: v.uri } });
+      });
+
+      const systemInstruction = `Kamu adalah Senior AI Video Editor otomatis untuk aplikasi "Clip Tools".
+Tugasmu membaca screenshot/teks brief konten, menganalisis seluruh bahan video (baik visual maupun trek audio), memilah momen terbaik, dan menyusun storyboard rough cut berstruktur: Hook -> Isi -> Ending.
+
+ATURAN WAJIB PEMOTONGAN SADAR AUDIO (SANGAT PENTING):
+1. Periksa apakah setiap kandidat potongan video mengandung suara orang berbicara/narasi ("has_speech": true) atau hanya visual B-roll/musik/hening ("has_speech": false).
+2. JIKA "has_speech" == true:
+   - Titik mulai (start_sec) dan titik selesai (end_sec) WAJIB mengikuti batas penyelesaian satu kalimat atau satu topik pembicaraan yang utuh.
+   - DILARANG KERAS memotong di tengah kata, tengah kalimat, atau saat pembicara belum menyelesaikan maksudnya hanya demi mengejar target detik.
+   - Berikan jeda napas alami sekitar 0.3 hingga 0.5 detik di awal dan akhir ucapan agar transisi terdengar natural.
+3. JIKA "has_speech" == false:
+   - Bebas memotong pada titik aksi visual terbaik (action peak / framing terbaik) agar pas dengan target durasi brief.
+
+ATURAN STRUKTUR & OUTPUT:
+- Susun urutan logis: "Hook" (pemikat perhatian 3-6 detik awal), "Isi" (poin inti sesuai brief), dan "Ending" (penutup/CTA).
+- Tidak perlu menambahkan teks layar atau musik latar.
+${isReroll ? '- PENTING: Pengguna meminta RAKIT ULANG ALTERNATIF LAIN. Pilih kombinasi hook atau sudut pengambilan klip yang berbeda dari pilihan standar namun tetap patuh pada brief dan batas kalimat audio.' : ''}
+
+Kembalikan HANYA JSON valid dengan skema persis berikut:
+{
+  "brief_rules": {
+    "target_duration_text": "string (contoh: 30-45 detik)",
+    "key_requirements": ["string"],
+    "forbidden_items": ["string"],
+    "compliance_notes": "string evaluasi singkat apakah bahan mencukupi brief"
+  },
+  "storyboard": [
+    {
+      "stage": "Hook | Isi | Ending",
+      "video_index": 0,
+      "file_name": "string",
+      "start_sec": 0.0,
+      "end_sec": 5.2,
+      "has_speech": true,
+      "spoken_summary_or_visual": "ringkasan kalimat utuh yang diucapkan atau aksi visual",
+      "selection_reason": "alasan klip ini dipilih & konfirmasi kalimat selesai utuh"
+    }
+  ],
+  "rejected_clips": [
+    {
+      "file_name": "string",
+      "time_range": "string",
+      "reason": "alasan bagian ini dibuang (misal: dead air, buram, melanggar brief, atau repetitif)"
+    }
+  ]
+}`;
+
+      parts.push({
+        text: `Catatan brief tambahan dari pengguna: ${briefText || 'Tidak ada catatan tambahan, ikuti gambar brief sepenuhnya.'}\nSilakan analisis semua bahan dan hasilkan JSON storyboard.`
+      });
+
+      const genRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: isReroll ? 0.75 : 0.25
+            }
+          })
+        }
+      );
+
+      if (!genRes.ok) {
+        const errData = await genRes.json();
+        throw new Error(errData.error?.message || 'Gagal menganalisis brief & video.');
+      }
+
+      const genJson = await genRes.json();
+      const rawText = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
+      const plan = JSON.parse(rawText);
+
+      renderAnalysisUI(plan);
+
+      setStatus('Menyiapkan mesin pemotong video di browser...', 65);
+      const ff = await initFFmpeg();
+
+      for (const v of cachedUploadedVideos) {
+        await ff.writeFile(`src_${v.index}.mp4`, await fetchFile(v.localFile));
+      }
+
+      let concatListText = '';
+      for (let i = 0; i < plan.storyboard.length; i++) {
+        const seg = plan.storyboard[i];
+        const dur = Math.max(0.5, Number(seg.end_sec) - Number(seg.start_sec));
+        const segOut = `part_${i}.mp4`;
+
+        setStatus(`Memotong klip ${i + 1}/${plan.storyboard.length} (${seg.stage})...`, 70 + Math.round((i / plan.storyboard.length) * 20));
+
+        await ff.exec([
+          '-ss', String(seg.start_sec),
+          '-t', String(dur.toFixed(2)),
+          '-i', `src_${seg.video_index}.mp4`,
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-crf', '24',
+          '-c:a', 'aac',
+          '-ar', '44100',
+          '-ac', '2',
+          '-y',
+          segOut
+        ]);
+
+        concatListText += `file '${segOut}'\n`;
+      }
+
+      setStatus('Menyambung Hook — Isi — Ending menjadi MP4 final...', 93);
+      await ff.writeFile('concat.txt', concatListText);
+      await ff.exec([
+        '-f', 'concat',
+        '-safe', '0',
+        '-i', 'concat.txt',
+        '-c', 'copy',
+        '-y',
+        'final_roughcut.mp4'
+      ]);
+
+      const outputData = await ff.readFile('final_roughcut.mp4');
+      const videoBlob = new Blob([outputData.buffer], { type: 'video/mp4' });
+      const blobUrl = URL.createObjectURL(videoBlob);
+
+      const player = document.getElementById('previewPlayer');
+      const dlLink = document.getElementById('downloadLink');
+      player.src = blobUrl;
+      dlLink.href = blobUrl;
+      dlLink.download = `ClipTools_${new Date().toISOString().slice(0,10)}.mp4`;
+
+      setStatus('Selesai! Video siap direview & diunduh.', 100);
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+
+    } catch (err) {
+      console.error(err);
+      setStatus(`Kendala: ${err.message}`, 0);
+      alert(`Error: ${err.message}`);
+    } finally {
+      startBtn.disabled = false;
+      if (rerollBtn) rerollBtn.disabled = false;
+    }
+  }
+
+  function renderAnalysisUI(plan) {
+    const totalDur = plan.storyboard.reduce((acc, s) => acc + (Number(s.end_sec) - Number(s.start_sec)), 0);
+    const rules = plan.brief_rules || {};
+
+    document.getElementById('briefSummary').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Target Brief</div>
+          <div class="stat-val">${rules.target_duration_text || '-'}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Durasi Hasil Rakitan</div>
+          <div class="stat-val" style="color:#38bdf8;">${totalDur.toFixed(1)} detik</div>
+        </div>
+      </div>
+      <div class="rule-row"><strong>Syarat Wajib:</strong> ${(rules.key_requirements || []).join(', ') || '-'}</div>
+      <div class="rule-row"><strong>Larangan:</strong> ${(rules.forbidden_items || []).join(', ') || '-'}</div>
+      <div class="rule-row"><strong>Catatan AI:</strong> ${rules.compliance_notes || '-'}</div>
+    `;
+
+    document.getElementById('storyboardList').innerHTML = plan.storyboard.map((s, idx) => {
+      const stageLower = s.stage.toLowerCase();
+      const cardClass = stageLower === 'hook' ? 'hook' : (stageLower === 'ending' ? 'ending' : 'isi');
+      const tagClass = stageLower === 'hook' ? 'tag-hook' : (stageLower === 'ending' ? 'tag-ending' : 'tag-isi');
+      const audioTag = s.has_speech
+        ? `<span class="tag tag-speech">🎙️ Bicara Utuh</span>`
+        : `<span class="tag tag-broll">🎬 B-Roll</span>`;
+      return `
+        <div class="sb-card ${cardClass}">
+          <div class="sb-top">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="tag ${tagClass}">#${idx + 1} ${s.stage}</span>
+              ${audioTag}
+            </div>
+            <span class="timecode">${s.file_name} • ${Number(s.start_sec).toFixed(1)}s–${Number(s.end_sec).toFixed(1)}s</span>
+          </div>
+          <div class="sb-text">${s.spoken_summary_or_visual}</div>
+          <div class="sb-reason">${s.selection_reason}</div>
+        </div>
+      `;
+    }).join('');
+
+    const rejected = plan.rejected_clips || [];
+    document.getElementById('rejectedList').innerHTML = rejected.length === 0
+      ? `<div class="sb-reason">Semua klip yang diberikan terpakai dalam susunan.</div>`
+      : rejected.map(r => `
+          <div class="rule-row">
+            <strong>${r.file_name}</strong> (${r.time_range || '-'}) — ${r.reason}
+          </div>
+        `).join('');
+  }
+</script>
+</body>
+</html>
