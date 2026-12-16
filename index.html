@@ -7,8 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
-  <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
   <style>
     :root {
       --bg: #080b12;
@@ -49,7 +47,6 @@
       line-height: 1.5;
     }
 
-    /* Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -115,7 +112,6 @@
       background: currentColor;
     }
 
-    /* Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -153,7 +149,6 @@
       letter-spacing: -0.01em;
     }
 
-    /* Inputs */
     .input-wrap {
       position: relative;
       display: flex;
@@ -185,7 +180,6 @@
       margin-top: 8px;
     }
 
-    /* Custom Upload Dropzone */
     .dropzone {
       border: 1.5px dashed rgba(148, 163, 184, 0.28);
       background: rgba(24, 32, 50, 0.55);
@@ -223,7 +217,6 @@
       color: var(--text-dim);
     }
 
-    /* Brief Image Preview */
     .brief-preview {
       display: none;
       align-items: center;
@@ -258,7 +251,6 @@
       color: #6ee7b7;
     }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -296,7 +288,6 @@
       border-radius: 999px;
     }
 
-    /* File Chips */
     .file-list {
       display: flex;
       flex-direction: column;
@@ -346,7 +337,6 @@
     }
     .icon-btn:hover { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
 
-    /* Buttons */
     .btn {
       width: 100%;
       border: none;
@@ -389,7 +379,6 @@
       border-radius: 10px;
     }
 
-    /* Sticky Bottom Bar */
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -407,7 +396,6 @@
       margin-inline: auto;
     }
 
-    /* Progress Card */
     .progress-card {
       display: none;
       background: linear-gradient(180deg, #131b2e 0%, #111623 100%);
@@ -439,7 +427,6 @@
       transition: width 0.35s ease;
     }
 
-    /* Result & Storyboard */
     video {
       width: 100%;
       max-height: 440px;
@@ -519,7 +506,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">
@@ -538,7 +524,6 @@
     </button>
   </header>
 
-  <!-- Collapsible API Key Drawer -->
   <section class="card" id="apiDrawer">
     <div class="card-header" style="margin-bottom:10px;">
       <div class="card-title-group">
@@ -554,7 +539,6 @@
     <div class="helper-text">Tersimpan aman di browser HP Anda. Panel otomatis tertutup setelah disimpan.</div>
   </section>
 
-  <!-- Step 1: Brief Konten -->
   <section class="card">
     <div class="card-header">
       <div class="card-title-group">
@@ -588,7 +572,6 @@
     </div>
   </section>
 
-  <!-- Step 2: Bahan Mentah Video -->
   <section class="card">
     <div class="card-header">
       <div class="card-title-group">
@@ -607,7 +590,6 @@
       </button>
     </div>
 
-    <!-- Tab Galeri HP -->
     <div id="panelLocal">
       <input type="file" id="videoFiles" accept="video/*" multiple class="hidden" onchange="handleVideosSelect(event)" />
       <div class="dropzone" onclick="document.getElementById('videoFiles').click()">
@@ -620,14 +602,12 @@
       <div class="file-list" id="videoFileList"></div>
     </div>
 
-    <!-- Tab Link Drive -->
     <div id="panelDrive" class="hidden">
       <textarea id="driveLinks" oninput="updateDriveCount()" placeholder="Tempel link Google Drive di sini (1 link per baris)&#10;Contoh: https://drive.google.com/file/d/..."></textarea>
       <div class="helper-text">Khusus file besar &gt;100 MB agar tidak membebani RAM HP (aktif setelah jembatan Apps Script di Langkah 2).</div>
     </div>
   </section>
 
-  <!-- Live Progress Box -->
   <section class="progress-card" id="statusBox">
     <div class="prog-header">
       <span id="statusText">Menyiapkan sistem...</span>
@@ -638,7 +618,6 @@
     </div>
   </section>
 
-  <!-- Step 3: Output Review -->
   <div id="resultSection" class="hidden">
     <section class="card">
       <div class="card-header">
@@ -681,7 +660,6 @@
     </section>
   </div>
 
-  <!-- Sticky Bottom Action Bar -->
   <div class="bottom-bar">
     <div class="bottom-inner">
       <button type="button" class="btn btn-primary" id="startBtn" onclick="runClipTools(false)">
@@ -691,9 +669,6 @@
   </div>
 
 <script>
-  const { FFmpeg } = FFmpegWASM;
-  const { fetchFile, toBlobURL } = FFmpegUtil;
-  let ffmpeg = null;
   let cachedUploadedVideos = [];
   let selectedVideoFiles = [];
   let selectedBriefFile = null;
@@ -800,7 +775,6 @@
     document.getElementById('driveCount').textContent = lines.length;
   }
 
-  // --- Status & Helper Functions ---
   function setStatus(msg, pct) {
     const box = document.getElementById('statusBox');
     box.classList.add('active');
@@ -864,16 +838,167 @@
     return fileObj;
   }
 
-  async function initFFmpeg() {
-    if (ffmpeg) return ffmpeg;
-    ffmpeg = new FFmpeg();
-    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
-    await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-      classWorkerURL: await toBlobURL('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript')
+  // --- Native Browser Hardware-Accelerated Video & Audio Assembler ---
+  function waitForEvent(target, eventName, timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        target.removeEventListener(eventName, onEvent);
+        reject(new Error(`Timeout menunggu ${eventName} pada video`));
+      }, timeoutMs);
+      function onEvent() {
+        clearTimeout(timer);
+        target.removeEventListener(eventName, onEvent);
+        resolve();
+      }
+      target.addEventListener(eventName, onEvent);
     });
-    return ffmpeg;
+  }
+
+  async function assembleVideoNative(storyboard, videoSources) {
+    const videoEl = document.createElement('video');
+    videoEl.playsInline = true;
+    videoEl.preload = 'auto';
+    videoEl.muted = false;
+    videoEl.volume = 1.0;
+
+    // Buat URL lokal untuk setiap sumber video
+    const srcUrls = videoSources.map(v => URL.createObjectURL(v.localFile));
+
+    // Muat klip pertama untuk menentukan dimensi kanvas yang proporsional
+    const firstSeg = storyboard[0];
+    videoEl.src = srcUrls[firstSeg.video_index] || srcUrls[0];
+    await waitForEvent(videoEl, 'loadedmetadata');
+
+    let targetW = videoEl.videoWidth || 720;
+    let targetH = videoEl.videoHeight || 1280;
+    const maxShortSide = 720;
+    const shortSide = Math.min(targetW, targetH);
+    if (shortSide > maxShortSide) {
+      const scale = maxShortSide / shortSide;
+      targetW = Math.round((targetW * scale) / 2) * 2;
+      targetH = Math.round((targetH * scale) / 2) * 2;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, targetW, targetH);
+
+    // Hubungkan trek audio video ke MediaStream tanpa membunyikan speaker HP
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+    const sourceNode = audioCtx.createMediaElementSource(videoEl);
+    const destNode = audioCtx.createMediaStreamDestination();
+    sourceNode.connect(destNode);
+
+    const canvasStream = canvas.captureStream(30);
+    const combinedStream = new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...destNode.stream.getAudioTracks()
+    ]);
+
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm'
+    ];
+    const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const recorder = chosenMime
+      ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 3500000 })
+      : new MediaRecorder(combinedStream);
+
+    const chunks = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const stopPromise = new Promise(resolve => {
+      recorder.onstop = resolve;
+    });
+
+    recorder.start(250);
+
+    let currentLoadedIndex = firstSeg.video_index;
+
+    for (let i = 0; i < storyboard.length; i++) {
+      const seg = storyboard[i];
+      const vIdx = Number(seg.video_index) || 0;
+      setStatus(`Merakit klip ${i + 1}/${storyboard.length} (${seg.stage})...`, 68 + Math.round((i / storyboard.length) * 26));
+
+      if (currentLoadedIndex !== vIdx) {
+        videoEl.src = srcUrls[vIdx] || srcUrls[0];
+        await waitForEvent(videoEl, 'loadedmetadata');
+        currentLoadedIndex = vIdx;
+      }
+
+      const safeStart = Math.max(0, Math.min(Number(seg.start_sec) || 0, Math.max(0, videoEl.duration - 0.5)));
+      const safeEnd = Math.min(videoEl.duration || Number(seg.end_sec), Math.max(safeStart + 0.5, Number(seg.end_sec)));
+
+      videoEl.currentTime = safeStart;
+      await waitForEvent(videoEl, 'seeked');
+
+      await new Promise((resolveSeg) => {
+        let finished = false;
+        let rafId = null;
+
+        function finishClip() {
+          if (finished) return;
+          finished = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          videoEl.pause();
+          videoEl.removeEventListener('ended', finishClip);
+          resolveSeg();
+        }
+
+        function drawFrame() {
+          if (finished) return;
+          // Gambar frame video secara proporsional di tengah kanvas
+          const vw = videoEl.videoWidth || targetW;
+          const vh = videoEl.videoHeight || targetH;
+          const ratio = Math.min(targetW / vw, targetH / vh);
+          const drawW = vw * ratio;
+          const drawH = vh * ratio;
+          const offsetX = (targetW - drawW) / 2;
+          const offsetY = (targetH - drawH) / 2;
+
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
+
+          if (videoEl.currentTime >= safeEnd || videoEl.ended) {
+            finishClip();
+            return;
+          }
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        videoEl.addEventListener('ended', finishClip);
+        videoEl.play().then(() => {
+          rafId = requestAnimationFrame(drawFrame);
+        }).catch(() => {
+          finishClip();
+        });
+      });
+    }
+
+    setStatus('Menyimpan hasil akhir ke format video...', 96);
+    recorder.stop();
+    await stopPromise;
+
+    await audioCtx.close();
+    srcUrls.forEach(u => URL.revokeObjectURL(u));
+
+    const finalType = chosenMime.includes('webm') ? 'video/webm' : 'video/mp4';
+    return {
+      blob: new Blob(chunks, { type: finalType }),
+      ext: finalType === 'video/webm' ? 'webm' : 'mp4'
+    };
   }
 
   // --- Main Pipeline ---
@@ -1018,58 +1143,15 @@ Kembalikan HANYA JSON valid dengan skema persis berikut:
 
       renderAnalysisUI(plan);
 
-      setStatus('Menyiapkan mesin pemotong video di browser...', 65);
-      const ff = await initFFmpeg();
-
-      for (const v of cachedUploadedVideos) {
-        await ff.writeFile(`src_${v.index}.mp4`, await fetchFile(v.localFile));
-      }
-
-      let concatListText = '';
-      for (let i = 0; i < plan.storyboard.length; i++) {
-        const seg = plan.storyboard[i];
-        const dur = Math.max(0.5, Number(seg.end_sec) - Number(seg.start_sec));
-        const segOut = `part_${i}.mp4`;
-
-        setStatus(`Memotong klip ${i + 1}/${plan.storyboard.length} (${seg.stage})...`, 70 + Math.round((i / plan.storyboard.length) * 20));
-
-        await ff.exec([
-          '-ss', String(seg.start_sec),
-          '-t', String(dur.toFixed(2)),
-          '-i', `src_${seg.video_index}.mp4`,
-          '-c:v', 'libx264',
-          '-preset', 'ultrafast',
-          '-crf', '24',
-          '-c:a', 'aac',
-          '-ar', '44100',
-          '-ac', '2',
-          '-y',
-          segOut
-        ]);
-
-        concatListText += `file '${segOut}'\n`;
-      }
-
-      setStatus('Menyambung Hook — Isi — Ending menjadi MP4 final...', 93);
-      await ff.writeFile('concat.txt', concatListText);
-      await ff.exec([
-        '-f', 'concat',
-        '-safe', '0',
-        '-i', 'concat.txt',
-        '-c', 'copy',
-        '-y',
-        'final_roughcut.mp4'
-      ]);
-
-      const outputData = await ff.readFile('final_roughcut.mp4');
-      const videoBlob = new Blob([outputData.buffer], { type: 'video/mp4' });
-      const blobUrl = URL.createObjectURL(videoBlob);
+      setStatus('Memulai perakitan video & audio di browser...', 65);
+      const resultMedia = await assembleVideoNative(plan.storyboard, cachedUploadedVideos);
+      const blobUrl = URL.createObjectURL(resultMedia.blob);
 
       const player = document.getElementById('previewPlayer');
       const dlLink = document.getElementById('downloadLink');
       player.src = blobUrl;
       dlLink.href = blobUrl;
-      dlLink.download = `ClipTools_${new Date().toISOString().slice(0,10)}.mp4`;
+      dlLink.download = `ClipTools_${new Date().toISOString().slice(0,10)}.${resultMedia.ext}`;
 
       setStatus('Selesai! Video siap direview & diunduh.', 100);
       document.getElementById('resultSection').classList.remove('hidden');
@@ -1077,8 +1159,9 @@ Kembalikan HANYA JSON valid dengan skema persis berikut:
 
     } catch (err) {
       console.error(err);
-      setStatus(`Kendala: ${err.message}`, 0);
-      alert(`Error: ${err.message}`);
+      const msg = (err && err.message) ? err.message : String(err || 'Gagal memproses video');
+      setStatus(`Kendala: ${msg}`, 0);
+      alert(`Error: ${msg}`);
     } finally {
       startBtn.disabled = false;
       if (rerollBtn) rerollBtn.disabled = false;
