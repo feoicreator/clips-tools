@@ -548,7 +548,7 @@
       <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:0.75rem;color:#93c5fd;text-decoration:none;font-weight:600;">Ambil Gratis ↗</a>
     </div>
     <div class="input-wrap">
-      <input type="password" id="apiKey" placeholder="Tempel API Key (AIzaSy...)" />
+      <input type="password" id="apiKey" placeholder="Tempel API Key (AQ... / AIzaSy...)" />
       <button type="button" class="btn btn-primary btn-mini" onclick="saveApiKey()">Simpan</button>
     </div>
     <div class="helper-text">Tersimpan aman di browser HP Anda. Panel otomatis tertutup setelah disimpan.</div>
@@ -759,7 +759,7 @@
     const files = Array.from(e.target.files);
     if (!files.length) return;
     selectedVideoFiles = [...selectedVideoFiles, ...files];
-    cachedUploadedVideos = []; // Reset cache karena daftar file berubah
+    cachedUploadedVideos = [];
     e.target.value = '';
     renderVideoFileList();
   }
@@ -864,18 +864,15 @@
     return fileObj;
   }
 
- async function initFFmpeg() {
-  if (ffmpeg) return ffmpeg;
-  ffmpeg = new FFmpeg();
-  const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
-  await ffmpeg.load({
-    coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-    classWorkerURL: await toBlobURL('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript')
-  });
-  return ffmpeg;
-}
-
+  async function initFFmpeg() {
+    if (ffmpeg) return ffmpeg;
+    ffmpeg = new FFmpeg();
+    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+      classWorkerURL: await toBlobURL('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript')
+    });
     return ffmpeg;
   }
 
@@ -1014,6 +1011,10 @@ Kembalikan HANYA JSON valid dengan skema persis berikut:
       const genJson = await genRes.json();
       const rawText = genJson.candidates?.[0]?.content?.parts?.[0]?.text;
       const plan = JSON.parse(rawText);
+
+      if (!plan.storyboard || plan.storyboard.length === 0) {
+        throw new Error('AI tidak menemukan segmen video yang sesuai brief. Coba perjelas catatan brief atau tambah bahan video.');
+      }
 
       renderAnalysisUI(plan);
 
